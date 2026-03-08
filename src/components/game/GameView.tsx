@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react";
-import { RunState, GameEvent, Leprechaun, Die, DieType } from "@/lib/game-types";
+import { useState } from "react";
+import { RunState, GameEvent, Die, DieType } from "@/lib/game-types";
 import { generateLeprechaun, generateEvents } from "@/lib/game-logic";
 import { StatusBar } from "./StatusBar";
 import { AuraPanel } from "./AuraPanel";
@@ -9,6 +9,7 @@ import { EventSystem } from "./EventSystem";
 import { GameOver } from "./GameOver";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Clover } from "lucide-react";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 export function GameView() {
   const [state, setState] = useState<RunState>({
@@ -39,6 +40,10 @@ export function GameView() {
     });
   };
 
+  const returnToTavern = () => {
+    setState(prev => ({ ...prev, status: 'STARTING', leprechaun: null }));
+  };
+
   const selectEvent = (event: GameEvent) => {
     setState(prev => ({
       ...prev,
@@ -48,10 +53,11 @@ export function GameView() {
   };
 
   const resolveEvent = (usedDice: Die[], auraTypes: DieType[]) => {
-    // Process Dice Impact
+    // Base Impact
     let corruptionGain = 5;
     let goldGain = 20;
 
+    // Dice Impact
     usedDice.forEach(die => {
       if (die.type === 'GOLD') goldGain += die.value * 5;
       if (die.type === 'CLOVER') corruptionGain -= die.value;
@@ -59,8 +65,24 @@ export function GameView() {
       if (die.type === 'WILD') { goldGain += 10; corruptionGain -= 2; }
     });
 
-    // Handle Aura FIFO
-    const newAura = [...auraTypes.slice(0, 3), ...state.auraSlots].slice(0, 3);
+    // Aura Passives (Applied every node)
+    state.auraSlots.forEach(type => {
+      if (type === 'GOLD') goldGain += 5;
+      if (type === 'CLOVER') corruptionGain -= 2;
+      if (type === 'CORRUPTION') corruptionGain += 3;
+      if (type === 'WILD') { goldGain += 3; corruptionGain -= 1; }
+    });
+
+    // Trait Impact
+    if (state.leprechaun?.traits.some(t => t.name === 'Gilded Tongue')) {
+      goldGain = Math.floor(goldGain * 1.2);
+    }
+    if (state.leprechaun?.traits.some(t => t.name === 'Soured Stout')) {
+      corruptionGain = Math.floor(corruptionGain * 1.15);
+    }
+
+    // Handle Aura FIFO (New aura types replace old ones if slots are full)
+    const newAura = [...auraTypes, ...state.auraSlots].slice(0, 3);
 
     const nextNode = state.nodeIndex + 1;
     const newCorruption = Math.max(0, Math.min(100, state.corruption + corruptionGain));
@@ -101,28 +123,30 @@ export function GameView() {
   }
 
   return (
-    <div className="min-h-screen bg-background selection:bg-primary/30">
-      <StatusBar state={state} />
-      <AuraPanel auraSlots={state.auraSlots} />
-      
-      <main className="max-w-6xl mx-auto pb-24">
-        <EventSystem 
-          state={state} 
-          onSelectEvent={selectEvent}
-          onResolveEvent={resolveEvent}
-        />
-      </main>
+    <TooltipProvider>
+      <div className="min-h-screen bg-background selection:bg-primary/30">
+        <StatusBar state={state} />
+        <AuraPanel auraSlots={state.auraSlots} />
+        
+        <main className="max-w-6xl mx-auto pb-24">
+          <EventSystem 
+            state={state} 
+            onSelectEvent={selectEvent}
+            onResolveEvent={resolveEvent}
+          />
+        </main>
 
-      {state.status === 'LOST' && (
-        <GameOver onRestart={startRun} />
-      )}
+        {state.status === 'LOST' && (
+          <GameOver onRestart={startRun} onHome={returnToTavern} />
+        )}
 
-      <footer className="fixed bottom-0 w-full p-4 border-t border-border bg-card/50 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto flex justify-between items-center text-xs text-muted-foreground uppercase tracking-widest">
-          <span>St. Patrick's Mysticism Edition</span>
-          <span>Meta-Level: 1</span>
-        </div>
-      </footer>
-    </div>
+        <footer className="fixed bottom-0 w-full p-4 border-t border-border bg-card/50 backdrop-blur-sm">
+          <div className="max-w-6xl mx-auto flex justify-between items-center text-xs text-muted-foreground uppercase tracking-widest">
+            <span>St. Patrick's Mysticism Edition</span>
+            <span>Meta-Level: 1</span>
+          </div>
+        </footer>
+      </div>
+    </TooltipProvider>
   );
 }

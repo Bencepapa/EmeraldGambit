@@ -5,9 +5,10 @@ import { Skull, RefreshCcw, Home } from "lucide-react";
 
 interface GameOverProps {
   onRestart: () => void;
+  onHome: () => void;
 }
 
-export function GameOver({ onRestart }: GameOverProps) {
+export function GameOver({ onRestart, onHome }: GameOverProps) {
   return (
     <div className="fixed inset-0 bg-background/95 backdrop-blur-xl z-[100] flex items-center justify-center p-6 text-center">
       <div className="max-w-md w-full animate-in fade-in zoom-in duration-500">
@@ -27,7 +28,11 @@ export function GameOver({ onRestart }: GameOverProps) {
           <Button onClick={onRestart} className="h-14 text-lg font-bold gap-3 emerald-glow">
             <RefreshCcw size={20}/> Try Your Fortune Again
           </Button>
-          <Button variant="outline" className="h-12 border-muted-foreground/30 hover:bg-muted/10">
+          <Button 
+            variant="outline" 
+            onClick={onHome}
+            className="h-12 border-muted-foreground/30 hover:bg-muted/10"
+          >
             <Home size={18} className="mr-2"/> Return to Tavern
           </Button>
         </div>

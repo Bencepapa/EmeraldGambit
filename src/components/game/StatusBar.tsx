@@ -1,9 +1,10 @@
 "use client"
 
-import { Leprechaun, RunState } from "@/lib/game-types";
+import { RunState } from "@/lib/game-types";
 import { Progress } from "@/components/ui/progress";
-import { Coins, Skull, Clover, User } from "lucide-react";
+import { Coins, Skull } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface StatusBarProps {
   state: RunState;
@@ -27,9 +28,17 @@ export function StatusBar({ state }: StatusBarProps) {
             </h2>
             <div className="flex gap-2 mt-1">
               {leprechaun.traits.map((t, idx) => (
-                <Badge key={idx} variant={t.type === 'BUFF' ? 'default' : 'destructive'} className="text-[10px] py-0">
-                  {t.name}
-                </Badge>
+                <Tooltip key={idx}>
+                  <TooltipTrigger asChild>
+                    <Badge variant={t.type === 'BUFF' ? 'default' : 'destructive'} className="text-[10px] py-0 cursor-help">
+                      {t.name}
+                    </Badge>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p className="font-bold">{t.name}</p>
+                    <p className="text-xs opacity-80">{t.description}</p>
+                  </TooltipContent>
+                </Tooltip>
               ))}
             </div>
           </div>
