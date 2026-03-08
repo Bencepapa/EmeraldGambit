@@ -1,0 +1,16 @@
+{
+  "placeholderImages": [
+    {
+      "id": "leprechaun-hero",
+      "description": "A charismatic leprechaun holding a gold coin",
+      "imageUrl": "https://picsum.photos/seed/emerald-gambit-hero/800/600",
+      "imageHint": "leprechaun gold"
+    },
+    {
+      "id": "boss-guardian",
+      "description": "A giant golden pot of gold with eyes",
+      "imageUrl": "https://picsum.photos/seed/boss-pot/600/400",
+      "imageHint": "golden pot"
+    }
+  ]
+}
