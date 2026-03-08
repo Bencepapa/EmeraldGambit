@@ -28,7 +28,6 @@ export function GameView() {
     const leprechaun = generateLeprechaun();
     const initialEvents = generateEvents(1);
     setState({
-      ...state,
       status: 'PLAYING',
       leprechaun,
       currentEvents: initialEvents,
@@ -37,11 +36,22 @@ export function GameView() {
       gold: 50,
       auraSlots: [],
       activeEvent: null,
+      recentRolls: [],
     });
   };
 
   const returnToTavern = () => {
-    setState(prev => ({ ...prev, status: 'STARTING', leprechaun: null }));
+    setState({
+      status: 'STARTING',
+      leprechaun: null,
+      corruption: 0,
+      gold: 0,
+      nodeIndex: 0,
+      auraSlots: [],
+      currentEvents: [],
+      activeEvent: null,
+      recentRolls: [],
+    });
   };
 
   const selectEvent = (event: GameEvent) => {
@@ -57,7 +67,7 @@ export function GameView() {
     let corruptionGain = 5;
     let goldGain = 20;
 
-    // Dice Impact
+    // Dice Impact (Instant)
     usedDice.forEach(die => {
       if (die.type === 'GOLD') goldGain += die.value * 5;
       if (die.type === 'CLOVER') corruptionGain -= die.value;
@@ -82,6 +92,7 @@ export function GameView() {
     }
 
     // Handle Aura FIFO (New aura types replace old ones if slots are full)
+    // We prepend new ones so they are more visible, and slice to 3
     const newAura = [...auraTypes, ...state.auraSlots].slice(0, 3);
 
     const nextNode = state.nodeIndex + 1;
@@ -110,8 +121,8 @@ export function GameView() {
         <div className="mb-12 animate-bounce">
           <Clover size={80} className="text-primary mx-auto filter drop-shadow-[0_0_15px_rgba(25,179,87,0.5)]" />
         </div>
-        <h1 className="text-6xl font-black mb-4 tracking-tighter uppercase italic text-primary">Emerald Gambit</h1>
-        <p className="text-xl text-muted-foreground mb-12 max-w-xl">
+        <h1 className="text-5xl md:text-7xl font-black mb-4 tracking-tighter uppercase italic text-primary">Emerald Gambit</h1>
+        <p className="text-lg md:text-xl text-muted-foreground mb-12 max-w-xl">
           A high-stakes roguelite where every roll could lead to fortune or corruption. 
           Manage your Aura, avoid the mist, and claim the gold.
         </p>
@@ -124,24 +135,27 @@ export function GameView() {
 
   return (
     <TooltipProvider>
-      <div className="min-h-screen bg-background selection:bg-primary/30">
+      <div className="min-h-screen bg-background selection:bg-primary/30 pb-20">
         <StatusBar state={state} />
-        <AuraPanel auraSlots={state.auraSlots} />
         
-        <main className="max-w-6xl mx-auto pb-24">
-          <EventSystem 
-            state={state} 
-            onSelectEvent={selectEvent}
-            onResolveEvent={resolveEvent}
-          />
-        </main>
+        <div className="flex flex-col lg:flex-row max-w-7xl mx-auto gap-4 relative">
+          <AuraPanel auraSlots={state.auraSlots} />
+          
+          <main className="flex-1 max-w-4xl mx-auto w-full">
+            <EventSystem 
+              state={state} 
+              onSelectEvent={selectEvent}
+              onResolveEvent={resolveEvent}
+            />
+          </main>
+        </div>
 
         {state.status === 'LOST' && (
           <GameOver onRestart={startRun} onHome={returnToTavern} />
         )}
 
-        <footer className="fixed bottom-0 w-full p-4 border-t border-border bg-card/50 backdrop-blur-sm">
-          <div className="max-w-6xl mx-auto flex justify-between items-center text-xs text-muted-foreground uppercase tracking-widest">
+        <footer className="fixed bottom-0 w-full p-4 border-t border-border bg-card/50 backdrop-blur-sm z-40">
+          <div className="max-w-6xl mx-auto flex justify-between items-center text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
             <span>St. Patrick's Mysticism Edition</span>
             <span>Meta-Level: 1</span>
           </div>
