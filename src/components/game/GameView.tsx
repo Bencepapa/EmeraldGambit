@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react";
@@ -13,13 +14,12 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 
 export function GameView() {
-  const [meta, setMeta] = useState<MetaState>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('emerald_gambit_meta');
-      return saved ? JSON.parse(saved) : { level: 1, totalGoldVault: 0, purchasedUpgradeIds: [] };
-    }
-    return { level: 1, totalGoldVault: 0, purchasedUpgradeIds: [] };
+  const [meta, setMeta] = useState<MetaState>({ 
+    level: 1, 
+    totalGoldVault: 0, 
+    purchasedUpgradeIds: [] 
   });
+  const [hasLoadedMeta, setHasLoadedMeta] = useState(false);
 
   const [state, setState] = useState<RunState>({
     status: 'STARTING',
@@ -33,9 +33,25 @@ export function GameView() {
     recentRolls: [],
   });
 
+  // Load meta on mount to avoid hydration mismatch
   useEffect(() => {
-    localStorage.setItem('emerald_gambit_meta', JSON.stringify(meta));
-  }, [meta]);
+    const saved = localStorage.getItem('emerald_gambit_meta');
+    if (saved) {
+      try {
+        setMeta(JSON.parse(saved));
+      } catch (e) {
+        console.error("Failed to parse meta from localStorage", e);
+      }
+    }
+    setHasLoadedMeta(true);
+  }, []);
+
+  // Save meta only after initial load to avoid overwriting with defaults
+  useEffect(() => {
+    if (hasLoadedMeta) {
+      localStorage.setItem('emerald_gambit_meta', JSON.stringify(meta));
+    }
+  }, [meta, hasLoadedMeta]);
 
   const targetGold = meta.level === 1 ? 200 : 500;
 
