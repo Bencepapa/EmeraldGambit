@@ -4,6 +4,7 @@ export interface Die {
   id: string;
   type: DieType;
   value: number;
+  imageUrl: string;
 }
 
 export interface Trait {
@@ -27,6 +28,7 @@ export interface GameEvent {
   type: EventType;
   title: string;
   description: string;
+  imageUrl: string;
   resolutionText?: string;
 }
 
@@ -39,7 +41,7 @@ export interface MetaUpgrade {
 }
 
 export interface MetaState {
-  level: number; // 1: 200 goal, 2: 500 goal, etc.
+  level: number;
   totalGoldVault: number;
   purchasedUpgradeIds: string[];
 }

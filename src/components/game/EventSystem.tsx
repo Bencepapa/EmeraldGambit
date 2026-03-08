@@ -4,7 +4,8 @@ import { GameEvent, RunState, Die, MetaState } from "@/lib/game-types";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DiceController } from "./DiceController";
-import { AlertTriangle, Sparkles, Map, ChevronRight, Trophy } from "lucide-react";
+import { Map, ChevronRight } from "lucide-react";
+import Image from "next/image";
 
 interface EventSystemProps {
   state: RunState;
@@ -16,6 +17,17 @@ interface EventSystemProps {
 export function EventSystem({ state, meta, onSelectEvent, onResolveEvent }: EventSystemProps) {
   const { status, currentEvents, activeEvent } = state;
 
+  const getImageHint = (type: string) => {
+    switch(type) {
+      case 'RISK': return 'dark forest';
+      case 'FORTUNE': return 'clover field';
+      case 'MYSTERY': return 'mysterious bridge';
+      case 'LEGENDARY': return 'rainbow gold';
+      case 'BOSS': return 'mechanical monster';
+      default: return 'magic forest';
+    }
+  };
+
   if (status === 'PLAYING') {
     return (
       <div className="max-w-4xl mx-auto py-12 px-4">
@@ -26,21 +38,28 @@ export function EventSystem({ state, meta, onSelectEvent, onResolveEvent }: Even
           {currentEvents.map((event) => (
             <Card 
               key={event.id} 
-              className={`hover:border-primary transition-all cursor-pointer group hover:-translate-y-2 bg-card/50 backdrop-blur-sm ${event.type === 'LEGENDARY' ? 'border-accent gold-glow' : ''}`}
+              className={`overflow-hidden hover:border-primary transition-all cursor-pointer group hover:-translate-y-2 bg-card/50 backdrop-blur-sm ${event.type === 'LEGENDARY' ? 'border-accent gold-glow' : ''}`}
               onClick={() => onSelectEvent(event)}
             >
-              <CardHeader className="text-center">
-                <div className={`mx-auto mb-4 w-12 h-12 rounded-full bg-secondary flex items-center justify-center transition-transform group-hover:scale-110 ${event.type === 'LEGENDARY' ? 'text-accent' : 'text-primary'}`}>
-                  {event.type === 'RISK' && <AlertTriangle />}
-                  {(event.type === 'FORTUNE' || event.type === 'MYSTERY') && <Sparkles />}
-                  {event.type === 'LEGENDARY' && <Trophy />}
+              <div className="relative h-48 w-full">
+                <Image 
+                  src={event.imageUrl} 
+                  alt={event.title} 
+                  fill 
+                  className="object-cover group-hover:scale-110 transition-transform duration-500"
+                  data-ai-hint={getImageHint(event.type)}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                <div className="absolute bottom-2 left-2">
+                  <Badge variant={event.type === 'LEGENDARY' ? 'accent' : 'default'}>{event.type}</Badge>
                 </div>
-                <Badge className="w-fit mx-auto mb-2" variant={event.type === 'LEGENDARY' ? 'accent' : 'default'}>{event.type}</Badge>
+              </div>
+              <CardHeader className="p-4">
                 <CardTitle className="text-lg">{event.title}</CardTitle>
               </CardHeader>
-              <CardContent>
-                <CardDescription className="text-center">{event.description}</CardDescription>
-                <Button variant="ghost" className="w-full mt-4 group-hover:text-primary">
+              <CardContent className="p-4 pt-0">
+                <CardDescription className="text-xs leading-relaxed">{event.description}</CardDescription>
+                <Button variant="ghost" size="sm" className="w-full mt-4 group-hover:text-primary p-0">
                   Venture Forth <ChevronRight size={14}/>
                 </Button>
               </CardContent>
@@ -55,8 +74,15 @@ export function EventSystem({ state, meta, onSelectEvent, onResolveEvent }: Even
     return (
       <div className="max-w-xl mx-auto py-12 px-4">
         <div className="mb-8 text-center">
-           <div className={`mx-auto mb-6 w-20 h-20 rounded-full flex items-center justify-center border-4 ${status === 'BOSS' || activeEvent?.type === 'LEGENDARY' ? 'border-accent gold-glow' : 'border-primary emerald-glow'}`}>
-            {status === 'BOSS' ? <AlertTriangle size={40} className="text-accent"/> : <Sparkles size={40} className="text-primary"/>}
+           <div className={`mx-auto mb-6 w-32 h-48 rounded-xl overflow-hidden border-4 shadow-xl ${status === 'BOSS' || activeEvent?.type === 'LEGENDARY' ? 'border-accent gold-glow' : 'border-primary emerald-glow'}`}>
+            <Image 
+              src={activeEvent?.imageUrl || ''} 
+              alt={activeEvent?.title || ''} 
+              width={128}
+              height={192}
+              className="object-cover w-full h-full"
+              data-ai-hint={getImageHint(activeEvent?.type || '')}
+            />
           </div>
           <h2 className="text-3xl font-bold mb-4">{activeEvent?.title}</h2>
           <p className="text-lg text-muted-foreground italic mb-10 leading-relaxed">

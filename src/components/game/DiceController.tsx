@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Die, DieType, MetaState } from "@/lib/game-types";
 import { rollDice } from "@/lib/game-logic";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Dices, Clover, Coins, Skull, ArrowRight } from "lucide-react";
+import { Dices, ArrowRight } from "lucide-react";
+import Image from "next/image";
 
 interface DiceControllerProps {
   meta: MetaState;
@@ -43,15 +44,6 @@ export function DiceController({ meta, onRollComplete }: DiceControllerProps) {
     setCurrentRoll([]);
   };
 
-  const renderDieIcon = (type: DieType) => {
-    switch (type) {
-      case 'GOLD': return <Coins />;
-      case 'CLOVER': return <Clover />;
-      case 'CORRUPTION': return <Skull />;
-      case 'WILD': return <Sparkles />;
-    }
-  };
-
   const getImpactText = (die: Die) => {
     switch (die.type) {
       case 'GOLD': return `+${die.value * 5} Gold`;
@@ -67,6 +59,15 @@ export function DiceController({ meta, onRollComplete }: DiceControllerProps) {
       case 'CLOVER': return `-2C per node`;
       case 'CORRUPTION': return `+3C per node`;
       case 'WILD': return `+3G / -1C per node`;
+    }
+  };
+
+  const getImageHint = (type: DieType) => {
+    switch (type) {
+      case 'GOLD': return 'gold dice';
+      case 'CLOVER': return 'clover dice';
+      case 'CORRUPTION': return 'skull dice';
+      case 'WILD': return 'magic dice';
     }
   };
 
@@ -95,19 +96,32 @@ export function DiceController({ meta, onRollComplete }: DiceControllerProps) {
               <button
                 key={die.id}
                 onClick={() => toggleSelect(die.id)}
-                className={`group relative h-32 rounded-xl border-2 flex flex-col items-center justify-center transition-all ${
+                className={`group relative h-40 rounded-xl border-2 overflow-hidden transition-all ${
                   isSelected 
-                    ? 'bg-primary border-accent scale-105 shadow-lg' 
-                    : 'bg-secondary border-border hover:border-primary/50'
+                    ? 'border-accent scale-105 shadow-lg' 
+                    : 'border-border hover:border-primary/50'
                 }`}
               >
-                <div className="text-3xl mb-1">{renderDieIcon(die.type)}</div>
-                <span className="text-xs font-black uppercase tracking-widest">{die.type}</span>
-                <div className={`mt-2 px-2 py-0.5 rounded text-[10px] font-bold ${isSelected ? 'bg-accent text-accent-foreground' : 'bg-muted text-muted-foreground'}`}>
-                  {isSelected ? getImpactText(die) : "Aura Slot"}
+                <div className="absolute inset-0">
+                  <Image 
+                    src={die.imageUrl} 
+                    alt={die.type} 
+                    fill 
+                    className={`object-cover transition-opacity ${isSelected ? 'opacity-100' : 'opacity-60 group-hover:opacity-80'}`}
+                    data-ai-hint={getImageHint(die.type)}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                 </div>
+                
+                <div className="absolute bottom-0 left-0 right-0 p-2 flex flex-col items-center">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-white">{die.type}</span>
+                  <div className={`mt-1 px-2 py-0.5 rounded text-[10px] font-bold ${isSelected ? 'bg-accent text-accent-foreground' : 'bg-muted text-muted-foreground'}`}>
+                    {isSelected ? getImpactText(die) : "Aura Slot"}
+                  </div>
+                </div>
+
                 {!isSelected && (
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-xl transition-opacity">
+                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                     <span className="text-[10px] text-white font-bold text-center px-2">
                       Will grant:<br/>{getAuraImpactText(die.type)}
                     </span>

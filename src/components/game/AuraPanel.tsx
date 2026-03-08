@@ -1,9 +1,11 @@
 "use client"
 
 import { DieType } from "@/lib/game-types";
-import { Sparkles, Coins, Clover, Skull, Info } from "lucide-react";
+import { Info } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Card } from "@/components/ui/card";
+import Image from "next/image";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 interface AuraPanelProps {
   auraSlots: DieType[];
@@ -11,13 +13,14 @@ interface AuraPanelProps {
 }
 
 export function AuraPanel({ auraSlots, maxSlots = 3 }: AuraPanelProps) {
-  const renderIcon = (type: DieType) => {
-    switch (type) {
-      case 'GOLD': return <Coins className="text-accent" />;
-      case 'CLOVER': return <Clover className="text-primary" />;
-      case 'CORRUPTION': return <Skull className="text-destructive" />;
-      case 'WILD': return <Sparkles className="text-primary" />;
-    }
+  const getDiceImage = (type: DieType) => {
+    const mapping: Record<DieType, string> = {
+      GOLD: 'dice-gold',
+      CLOVER: 'dice-clover',
+      CORRUPTION: 'dice-corruption',
+      WILD: 'dice-wild'
+    };
+    return PlaceHolderImages.find(img => img.id === mapping[type])?.imageUrl || '';
   };
 
   const getAuraInfo = (type: DieType) => {
@@ -52,13 +55,22 @@ export function AuraPanel({ auraSlots, maxSlots = 3 }: AuraPanelProps) {
             <Popover key={idx}>
               <PopoverTrigger asChild>
                 <div 
-                  className={`w-12 h-12 mx-auto rounded-lg border-2 flex items-center justify-center transition-all cursor-pointer ${
+                  className={`w-12 h-12 mx-auto rounded-lg border-2 flex items-center justify-center transition-all cursor-pointer overflow-hidden ${
                     type 
                       ? 'bg-secondary border-primary gold-glow' 
                       : 'bg-muted border-dashed border-muted-foreground/30 opacity-50'
                   }`}
                 >
-                  {type && renderIcon(type)}
+                  {type && (
+                    <Image 
+                      src={getDiceImage(type)} 
+                      alt={type} 
+                      width={48} 
+                      height={48} 
+                      className="object-cover"
+                      data-ai-hint={type.toLowerCase() + " dice"}
+                    />
+                  )}
                 </div>
               </PopoverTrigger>
               {info && (
@@ -78,10 +90,10 @@ export function AuraPanel({ auraSlots, maxSlots = 3 }: AuraPanelProps) {
           {totalGold === 0 && totalCorruption === 0 && (
             <span className="text-muted-foreground/50 text-center w-full">No active effects</span>
           )}
-          {totalGold !== 0 && <span className="text-accent flex items-center gap-1"><Coins size={10}/> +{totalGold} Gold</span>}
+          {totalGold !== 0 && <span className="text-accent flex items-center gap-1">+{totalGold} Gold</span>}
           {totalCorruption !== 0 && (
             <span className={totalCorruption < 0 ? "text-primary flex items-center gap-1" : "text-destructive flex items-center gap-1"}>
-              <Skull size={10}/> {totalCorruption > 0 ? "+" : ""}{totalCorruption} Corrupt.
+              {totalCorruption > 0 ? "+" : ""}{totalCorruption} Corrupt.
             </span>
           )}
         </div>

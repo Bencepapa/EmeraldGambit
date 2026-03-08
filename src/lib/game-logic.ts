@@ -1,4 +1,5 @@
 import { Leprechaun, Trait, GameEvent, EventType, DieType, Die, MetaState } from './game-types';
+import { PlaceHolderImages } from './placeholder-images';
 
 const LEPRECHAUN_NAMES = ['Seamus', 'Finnegan', 'Liam', 'Cillian', 'Padraig', 'Darby', 'Eoin'];
 const LEPRECHAUN_TITLES = ['The Bold', 'The Cursed', 'The Greedy', 'The Lucky', 'The Drunkard', 'The Sly'];
@@ -37,13 +38,25 @@ export const generateLeprechaun = (): Leprechaun => {
   };
 };
 
+const getEventImage = (type: EventType): string => {
+  const mapping: Record<EventType, string> = {
+    RISK: 'card-risk',
+    FORTUNE: 'card-fortune',
+    MYSTERY: 'card-mystery',
+    BOSS: 'card-boss',
+    LEGENDARY: 'card-legendary'
+  };
+  return PlaceHolderImages.find(img => img.id === mapping[type])?.imageUrl || '';
+};
+
 export const generateEvents = (nodeIndex: number, meta: MetaState): GameEvent[] => {
   if (nodeIndex % 5 === 0 && nodeIndex !== 0) {
     return [{
       id: Math.random().toString(),
       type: 'BOSS',
       title: 'The Golden Guardian',
-      description: 'A massive mechanical pot of gold blocks your path. It demands a sacrifice of luck or corruption.'
+      description: 'A massive mechanical pot of gold blocks your path. It demands a sacrifice of luck or corruption.',
+      imageUrl: getEventImage('BOSS')
     }];
   }
 
@@ -60,7 +73,8 @@ export const generateEvents = (nodeIndex: number, meta: MetaState): GameEvent[] 
       id: Math.random().toString(),
       type,
       title: getEventTitle(type, nodeIndex, i),
-      description: getEventDescription(type)
+      description: getEventDescription(type),
+      imageUrl: getEventImage(type)
     };
   });
 };
@@ -80,10 +94,18 @@ const getEventDescription = (type: EventType): string => {
   }
 };
 
+const getDiceImage = (type: DieType): string => {
+  const mapping: Record<DieType, string> = {
+    GOLD: 'dice-gold',
+    CLOVER: 'dice-clover',
+    CORRUPTION: 'dice-corruption',
+    WILD: 'dice-wild'
+  };
+  return PlaceHolderImages.find(img => img.id === mapping[type])?.imageUrl || '';
+};
+
 export const rollDice = (count: number, meta: MetaState): Die[] => {
   const types: DieType[] = ['GOLD', 'CLOVER', 'CORRUPTION'];
-  
-  // Wild dice chance increases with upgrade
   const wildChance = meta.purchasedUpgradeIds.includes('wild_luck') ? 0.25 : 0.1;
   
   return Array.from({ length: count }).map(() => {
@@ -92,7 +114,8 @@ export const rollDice = (count: number, meta: MetaState): Die[] => {
     return {
       id: Math.random().toString(),
       type,
-      value: Math.floor(Math.random() * 6) + 1
+      value: Math.floor(Math.random() * 6) + 1,
+      imageUrl: getDiceImage(type)
     };
   });
 };
