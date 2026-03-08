@@ -1,17 +1,19 @@
 "use client"
 
-import { RunState } from "@/lib/game-types";
+import { RunState, MetaState } from "@/lib/game-types";
 import { Progress } from "@/components/ui/progress";
-import { Coins, Skull, Info } from "lucide-react";
+import { Coins, Skull, Info, Target } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 interface StatusBarProps {
   state: RunState;
+  meta: MetaState;
 }
 
-export function StatusBar({ state }: StatusBarProps) {
+export function StatusBar({ state, meta }: StatusBarProps) {
   const { leprechaun, corruption, gold, nodeIndex } = state;
+  const targetGold = meta.level === 1 ? 200 : 500;
 
   if (!leprechaun) return null;
 
@@ -54,9 +56,9 @@ export function StatusBar({ state }: StatusBarProps) {
 
         <div className="flex items-center gap-6 shrink-0">
           <div className="flex flex-col items-center">
-            <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Gold</span>
+            <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Goal</span>
             <div className="flex items-center gap-1 text-accent font-bold text-xl">
-              <Coins size={20} /> {gold}
+               <Target size={16} /> {gold} / {targetGold}
             </div>
           </div>
           <div className="flex flex-col items-center">

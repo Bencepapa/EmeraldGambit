@@ -1,16 +1,17 @@
 "use client"
 
 import { useState } from "react";
-import { Die, DieType } from "@/lib/game-types";
+import { Die, DieType, MetaState } from "@/lib/game-types";
 import { rollDice } from "@/lib/game-logic";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Dices, Clover, Coins, Skull, ArrowRight } from "lucide-react";
 
 interface DiceControllerProps {
+  meta: MetaState;
   onRollComplete: (used: Die[], aura: DieType[]) => void;
 }
 
-export function DiceController({ onRollComplete }: DiceControllerProps) {
+export function DiceController({ meta, onRollComplete }: DiceControllerProps) {
   const [isRolling, setIsRolling] = useState(false);
   const [currentRoll, setCurrentRoll] = useState<Die[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -18,7 +19,7 @@ export function DiceController({ onRollComplete }: DiceControllerProps) {
   const handleRoll = () => {
     setIsRolling(true);
     setTimeout(() => {
-      const newRoll = rollDice(4, ['GOLD', 'CLOVER', 'CORRUPTION', 'WILD']);
+      const newRoll = rollDice(4, meta);
       setCurrentRoll(newRoll);
       setIsRolling(false);
       setSelectedIds([]);
@@ -76,7 +77,7 @@ export function DiceController({ onRollComplete }: DiceControllerProps) {
         <p className="text-sm text-muted-foreground italic">
           Select 2 dice for <span className="text-primary font-bold">Instant Impact</span>.
           <br />
-          Others become <span className="text-accent font-bold">Aura</span> (Passive Bonuses).
+          Others become <span className="text-accent font-bold">Aura</span>.
         </p>
       </div>
 

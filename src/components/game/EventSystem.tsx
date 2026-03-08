@@ -1,18 +1,19 @@
 "use client"
 
-import { GameEvent, RunState, Die } from "@/lib/game-types";
+import { GameEvent, RunState, Die, MetaState } from "@/lib/game-types";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DiceController } from "./DiceController";
-import { AlertTriangle, Sparkles, Map, ChevronRight } from "lucide-react";
+import { AlertTriangle, Sparkles, Map, ChevronRight, Trophy } from "lucide-react";
 
 interface EventSystemProps {
   state: RunState;
+  meta: MetaState;
   onSelectEvent: (event: GameEvent) => void;
   onResolveEvent: (usedDice: Die[], auraTypes: string[]) => void;
 }
 
-export function EventSystem({ state, onSelectEvent, onResolveEvent }: EventSystemProps) {
+export function EventSystem({ state, meta, onSelectEvent, onResolveEvent }: EventSystemProps) {
   const { status, currentEvents, activeEvent } = state;
 
   if (status === 'PLAYING') {
@@ -21,18 +22,20 @@ export function EventSystem({ state, onSelectEvent, onResolveEvent }: EventSyste
         <h2 className="text-2xl font-bold text-center mb-8 flex items-center justify-center gap-3">
           <Map className="text-primary" /> Choose Your Path
         </h2>
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className={`grid gap-6 ${currentEvents.length > 3 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'}`}>
           {currentEvents.map((event) => (
             <Card 
               key={event.id} 
-              className="hover:border-primary transition-all cursor-pointer group hover:-translate-y-2 bg-card/50 backdrop-blur-sm"
+              className={`hover:border-primary transition-all cursor-pointer group hover:-translate-y-2 bg-card/50 backdrop-blur-sm ${event.type === 'LEGENDARY' ? 'border-accent gold-glow' : ''}`}
               onClick={() => onSelectEvent(event)}
             >
               <CardHeader className="text-center">
-                <div className="mx-auto mb-4 w-12 h-12 rounded-full bg-secondary flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
-                  {event.type === 'RISK' ? <AlertTriangle /> : <Sparkles />}
+                <div className={`mx-auto mb-4 w-12 h-12 rounded-full bg-secondary flex items-center justify-center transition-transform group-hover:scale-110 ${event.type === 'LEGENDARY' ? 'text-accent' : 'text-primary'}`}>
+                  {event.type === 'RISK' && <AlertTriangle />}
+                  {(event.type === 'FORTUNE' || event.type === 'MYSTERY') && <Sparkles />}
+                  {event.type === 'LEGENDARY' && <Trophy />}
                 </div>
-                <Badge className="w-fit mx-auto mb-2">{event.type}</Badge>
+                <Badge className="w-fit mx-auto mb-2" variant={event.type === 'LEGENDARY' ? 'accent' : 'default'}>{event.type}</Badge>
                 <CardTitle className="text-lg">{event.title}</CardTitle>
               </CardHeader>
               <CardContent>
@@ -52,7 +55,7 @@ export function EventSystem({ state, onSelectEvent, onResolveEvent }: EventSyste
     return (
       <div className="max-w-xl mx-auto py-12 px-4">
         <div className="mb-8 text-center">
-           <div className={`mx-auto mb-6 w-20 h-20 rounded-full flex items-center justify-center border-4 ${status === 'BOSS' ? 'border-accent gold-glow' : 'border-primary emerald-glow'}`}>
+           <div className={`mx-auto mb-6 w-20 h-20 rounded-full flex items-center justify-center border-4 ${status === 'BOSS' || activeEvent?.type === 'LEGENDARY' ? 'border-accent gold-glow' : 'border-primary emerald-glow'}`}>
             {status === 'BOSS' ? <AlertTriangle size={40} className="text-accent"/> : <Sparkles size={40} className="text-primary"/>}
           </div>
           <h2 className="text-3xl font-bold mb-4">{activeEvent?.title}</h2>
@@ -62,6 +65,7 @@ export function EventSystem({ state, onSelectEvent, onResolveEvent }: EventSyste
         </div>
 
         <DiceController 
+          meta={meta}
           onRollComplete={(used, aura) => onResolveEvent(used, aura)} 
         />
       </div>
@@ -71,9 +75,9 @@ export function EventSystem({ state, onSelectEvent, onResolveEvent }: EventSyste
   return null;
 }
 
-function Badge({ children, className }: { children: React.ReactNode, className?: string }) {
+function Badge({ children, className, variant = 'default' }: { children: React.ReactNode, className?: string, variant?: 'default' | 'accent' }) {
   return (
-    <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-widest bg-secondary text-primary border border-primary/20 ${className}`}>
+    <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-widest border ${variant === 'accent' ? 'bg-accent/20 text-accent border-accent/20' : 'bg-secondary text-primary border-primary/20'} ${className}`}>
       {children}
     </span>
   );

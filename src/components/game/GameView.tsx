@@ -1,17 +1,26 @@
 "use client"
 
-import { useState } from "react";
-import { RunState, GameEvent, Die, DieType } from "@/lib/game-types";
-import { generateLeprechaun, generateEvents } from "@/lib/game-logic";
+import { useState, useEffect } from "react";
+import { RunState, GameEvent, Die, DieType, MetaState, MetaUpgrade } from "@/lib/game-types";
+import { generateLeprechaun, generateEvents, META_UPGRADES } from "@/lib/game-logic";
 import { StatusBar } from "./StatusBar";
 import { AuraPanel } from "./AuraPanel";
 import { EventSystem } from "./EventSystem";
 import { GameOver } from "./GameOver";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Clover } from "lucide-react";
+import { Sparkles, Clover, Coins, ArrowRight, ShoppingBag } from "lucide-react";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 
 export function GameView() {
+  const [meta, setMeta] = useState<MetaState>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('emerald_gambit_meta');
+      return saved ? JSON.parse(saved) : { level: 1, totalGoldVault: 0, purchasedUpgradeIds: [] };
+    }
+    return { level: 1, totalGoldVault: 0, purchasedUpgradeIds: [] };
+  });
+
   const [state, setState] = useState<RunState>({
     status: 'STARTING',
     leprechaun: null,
@@ -24,9 +33,15 @@ export function GameView() {
     recentRolls: [],
   });
 
+  useEffect(() => {
+    localStorage.setItem('emerald_gambit_meta', JSON.stringify(meta));
+  }, [meta]);
+
+  const targetGold = meta.level === 1 ? 200 : 500;
+
   const startRun = () => {
     const leprechaun = generateLeprechaun();
-    const initialEvents = generateEvents(1);
+    const initialEvents = generateEvents(1, meta);
     setState({
       status: 'PLAYING',
       leprechaun,
@@ -40,7 +55,10 @@ export function GameView() {
     });
   };
 
-  const returnToTavern = () => {
+  const returnToTavern = (goldEarned: number = 0) => {
+    if (goldEarned > 0) {
+      setMeta(prev => ({ ...prev, totalGoldVault: prev.totalGoldVault + goldEarned }));
+    }
     setState({
       status: 'STARTING',
       leprechaun: null,
@@ -63,11 +81,11 @@ export function GameView() {
   };
 
   const resolveEvent = (usedDice: Die[], auraTypes: DieType[]) => {
-    // Base Impact
-    let corruptionGain = 5;
+    // Base Impact - Harder on Level 1
+    let corruptionGain = meta.level === 1 ? 8 : 5;
     let goldGain = 20;
 
-    // Dice Impact (Instant)
+    // Dice Impact
     usedDice.forEach(die => {
       if (die.type === 'GOLD') goldGain += die.value * 5;
       if (die.type === 'CLOVER') corruptionGain -= die.value;
@@ -75,7 +93,7 @@ export function GameView() {
       if (die.type === 'WILD') { goldGain += 10; corruptionGain -= 2; }
     });
 
-    // Aura Passives (Applied every node)
+    // Aura Passives
     state.auraSlots.forEach(type => {
       if (type === 'GOLD') goldGain += 5;
       if (type === 'CLOVER') corruptionGain -= 2;
@@ -83,19 +101,8 @@ export function GameView() {
       if (type === 'WILD') { goldGain += 3; corruptionGain -= 1; }
     });
 
-    // Trait Impact
-    if (state.leprechaun?.traits.some(t => t.name === 'Gilded Tongue')) {
-      goldGain = Math.floor(goldGain * 1.2);
-    }
-    if (state.leprechaun?.traits.some(t => t.name === 'Soured Stout')) {
-      corruptionGain = Math.floor(corruptionGain * 1.15);
-    }
-
-    // Handle Aura FIFO (New aura types replace old ones if slots are full)
-    // We prepend new ones so they are more visible, and slice to 3
-    const newAura = [...auraTypes, ...state.auraSlots].slice(0, 3);
-
-    const nextNode = state.nodeIndex + 1;
+    const newAura = [...auraTypes, ...state.auraSlots].slice(0, meta.purchasedUpgradeIds.includes('aura_mastery') ? 4 : 3);
+    const newGold = state.gold + goldGain;
     const newCorruption = Math.max(0, Math.min(100, state.corruption + corruptionGain));
     
     if (newCorruption >= 100) {
@@ -103,32 +110,139 @@ export function GameView() {
       return;
     }
 
+    if (newGold >= targetGold) {
+      setMeta(prev => ({ 
+        ...prev, 
+        level: Math.max(prev.level, meta.level + 1),
+        totalGoldVault: prev.totalGoldVault + newGold
+      }));
+      setState(prev => ({ ...prev, status: 'WON', gold: newGold }));
+      return;
+    }
+
     setState(prev => ({
       ...prev,
       status: 'PLAYING',
-      gold: prev.gold + goldGain,
+      gold: newGold,
       corruption: newCorruption,
-      nodeIndex: nextNode,
-      currentEvents: generateEvents(nextNode),
+      nodeIndex: prev.nodeIndex + 1,
+      currentEvents: generateEvents(prev.nodeIndex + 1, meta),
       activeEvent: null,
       auraSlots: newAura as DieType[]
     }));
   };
 
+  const buyUpgrade = (upgrade: MetaUpgrade) => {
+    if (meta.totalGoldVault >= upgrade.cost && !meta.purchasedUpgradeIds.includes(upgrade.id)) {
+      setMeta(prev => ({
+        ...prev,
+        totalGoldVault: prev.totalGoldVault - upgrade.cost,
+        purchasedUpgradeIds: [...prev.purchasedUpgradeIds, upgrade.id]
+      }));
+    }
+  };
+
   if (state.status === 'STARTING') {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
-        <div className="mb-12 animate-bounce">
+        <div className="mb-8">
           <Clover size={80} className="text-primary mx-auto filter drop-shadow-[0_0_15px_rgba(25,179,87,0.5)]" />
         </div>
         <h1 className="text-5xl md:text-7xl font-black mb-4 tracking-tighter uppercase italic text-primary">Emerald Gambit</h1>
-        <p className="text-lg md:text-xl text-muted-foreground mb-12 max-w-xl">
-          A high-stakes roguelite where every roll could lead to fortune or corruption. 
-          Manage your Aura, avoid the mist, and claim the gold.
-        </p>
-        <Button onClick={startRun} size="lg" className="h-16 px-12 text-2xl font-bold emerald-glow">
-          <Sparkles className="mr-2" /> Start Run
-        </Button>
+        
+        <div className="bg-card p-4 rounded-xl border border-border mb-12 flex gap-8 items-center">
+          <div className="text-left">
+            <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Tavern Vault</p>
+            <p className="text-2xl font-black text-accent flex items-center gap-2"><Coins/> {meta.totalGoldVault}</p>
+          </div>
+          <div className="text-left">
+            <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Meta Level</p>
+            <p className="text-2xl font-black text-primary">{meta.level}</p>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-4">
+          <Button onClick={startRun} size="lg" className="h-16 px-12 text-2xl font-bold emerald-glow">
+            <Sparkles className="mr-2" /> Start Run
+          </Button>
+          <Button variant="outline" size="lg" className="h-16 px-12 text-2xl font-bold border-accent/30 text-accent hover:bg-accent/10" onClick={() => setState(prev => ({...prev, status: 'SHOP'}))}>
+            <ShoppingBag className="mr-2" /> Tavern Shop
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (state.status === 'SHOP') {
+    return (
+      <div className="min-h-screen bg-background p-6">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex justify-between items-center mb-12">
+            <h1 className="text-4xl font-black uppercase italic text-primary">The Ledger</h1>
+            <div className="flex items-center gap-4">
+              <div className="text-right">
+                <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Vault Balance</p>
+                <p className="text-2xl font-black text-accent flex items-center gap-2 justify-end"><Coins/> {meta.totalGoldVault}</p>
+              </div>
+              <Button variant="ghost" onClick={() => setState(prev => ({...prev, status: 'STARTING'}))}>Close</Button>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            {META_UPGRADES.map((upgrade) => {
+              const purchased = meta.purchasedUpgradeIds.includes(upgrade.id);
+              const locked = upgrade.requirementLevel && meta.level < upgrade.requirementLevel;
+              const canAfford = meta.totalGoldVault >= upgrade.cost;
+
+              return (
+                <Card key={upgrade.id} className={`${purchased ? 'opacity-60 border-primary' : 'hover:border-accent'}`}>
+                  <CardHeader>
+                    <div className="flex justify-between items-start">
+                      <CardTitle>{upgrade.name}</CardTitle>
+                      {purchased && <Badge variant="default">Owned</Badge>}
+                      {!purchased && locked && <Badge variant="destructive">Lvl {upgrade.requirementLevel} Req</Badge>}
+                    </div>
+                    <CardDescription>{upgrade.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {!purchased && (
+                      <Button 
+                        className="w-full gap-2" 
+                        disabled={!canAfford || !!locked}
+                        onClick={() => buyUpgrade(upgrade)}
+                      >
+                        <Coins size={14}/> {upgrade.cost} Gold
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (state.status === 'WON') {
+    return (
+      <div className="fixed inset-0 bg-background/95 backdrop-blur-xl z-[100] flex items-center justify-center p-6 text-center">
+        <div className="max-w-md w-full">
+          <div className="mb-8 relative">
+             <div className="w-24 h-24 rounded-full bg-primary/20 border-4 border-primary flex items-center justify-center mx-auto relative z-10">
+              <Clover size={48} className="text-primary" />
+            </div>
+            <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full scale-150"></div>
+          </div>
+          <h1 className="text-4xl font-black mb-4 uppercase tracking-tighter">Goal Reached!</h1>
+          <p className="text-muted-foreground mb-10 text-lg">
+            You reached {state.gold} gold! The Tavern celebrates your luck. 
+            {meta.level > 1 && " You've unlocked even deeper secrets of the mists."}
+          </p>
+          <Button onClick={() => returnToTavern(state.gold)} size="lg" className="w-full h-14 font-bold emerald-glow">
+            Retire to Tavern <ArrowRight className="ml-2"/>
+          </Button>
+        </div>
       </div>
     );
   }
@@ -136,31 +250,30 @@ export function GameView() {
   return (
     <TooltipProvider>
       <div className="min-h-screen bg-background selection:bg-primary/30 pb-20">
-        <StatusBar state={state} />
-        
+        <StatusBar state={state} meta={meta} />
         <div className="flex flex-col lg:flex-row max-w-7xl mx-auto gap-4 relative">
-          <AuraPanel auraSlots={state.auraSlots} />
-          
+          <AuraPanel auraSlots={state.auraSlots} maxSlots={meta.purchasedUpgradeIds.includes('aura_mastery') ? 4 : 3} />
           <main className="flex-1 max-w-4xl mx-auto w-full">
             <EventSystem 
               state={state} 
               onSelectEvent={selectEvent}
               onResolveEvent={resolveEvent}
+              meta={meta}
             />
           </main>
         </div>
-
         {state.status === 'LOST' && (
-          <GameOver onRestart={startRun} onHome={returnToTavern} />
+          <GameOver onRestart={startRun} onHome={() => returnToTavern(0)} />
         )}
-
-        <footer className="fixed bottom-0 w-full p-4 border-t border-border bg-card/50 backdrop-blur-sm z-40">
-          <div className="max-w-6xl mx-auto flex justify-between items-center text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
-            <span>St. Patrick's Mysticism Edition</span>
-            <span>Meta-Level: 1</span>
-          </div>
-        </footer>
       </div>
     </TooltipProvider>
+  );
+}
+
+function Badge({ children, variant = 'default' }: { children: React.ReactNode, variant?: 'default' | 'destructive' }) {
+  return (
+    <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-widest ${variant === 'default' ? 'bg-primary/20 text-primary border border-primary/20' : 'bg-destructive/20 text-destructive border border-destructive/20'}`}>
+      {children}
+    </span>
   );
 }

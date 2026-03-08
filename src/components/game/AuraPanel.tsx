@@ -7,9 +7,10 @@ import { Card } from "@/components/ui/card";
 
 interface AuraPanelProps {
   auraSlots: DieType[];
+  maxSlots?: number;
 }
 
-export function AuraPanel({ auraSlots }: AuraPanelProps) {
+export function AuraPanel({ auraSlots, maxSlots = 3 }: AuraPanelProps) {
   const renderIcon = (type: DieType) => {
     switch (type) {
       case 'GOLD': return <Coins className="text-accent" />;
@@ -28,7 +29,6 @@ export function AuraPanel({ auraSlots }: AuraPanelProps) {
     }
   };
 
-  // Calculate totals
   let totalGold = 0;
   let totalCorruption = 0;
   auraSlots.forEach(type => {
@@ -41,18 +41,18 @@ export function AuraPanel({ auraSlots }: AuraPanelProps) {
   const auraContent = (
     <div className="p-4 bg-card rounded-xl border border-border w-full lg:w-44">
       <h3 className="text-xs font-bold text-muted-foreground uppercase mb-4 text-center flex items-center justify-center gap-1">
-        Your Passive Aura <Info size={12}/>
+        Aura Slots ({auraSlots.length}/{maxSlots}) <Info size={12}/>
       </h3>
       
-      <div className="flex lg:flex-col justify-center gap-3 mb-4">
-        {[0, 1, 2].map((idx) => {
+      <div className={`grid grid-cols-2 lg:flex lg:flex-col justify-center gap-3 mb-4`}>
+        {Array.from({ length: maxSlots }).map((_, idx) => {
           const type = auraSlots[idx];
           const info = type ? getAuraInfo(type) : null;
           return (
             <Popover key={idx}>
               <PopoverTrigger asChild>
                 <div 
-                  className={`w-12 h-12 rounded-lg border-2 flex items-center justify-center transition-all cursor-pointer ${
+                  className={`w-12 h-12 mx-auto rounded-lg border-2 flex items-center justify-center transition-all cursor-pointer ${
                     type 
                       ? 'bg-secondary border-primary gold-glow' 
                       : 'bg-muted border-dashed border-muted-foreground/30 opacity-50'
@@ -73,7 +73,7 @@ export function AuraPanel({ auraSlots }: AuraPanelProps) {
       </div>
 
       <div className="pt-3 border-t border-border space-y-1">
-        <p className="text-[10px] text-muted-foreground uppercase text-center font-bold">Current Passives</p>
+        <p className="text-[10px] text-muted-foreground uppercase text-center font-bold">Total Passives</p>
         <div className="flex flex-col text-[11px] font-bold items-center lg:items-start">
           {totalGold === 0 && totalCorruption === 0 && (
             <span className="text-muted-foreground/50 text-center w-full">No active effects</span>
@@ -91,13 +91,9 @@ export function AuraPanel({ auraSlots }: AuraPanelProps) {
 
   return (
     <>
-      {/* Desktop View */}
       <div className="fixed left-6 top-32 hidden lg:block">
         {auraContent}
       </div>
-
-      {/* Mobile View - Floating at bottom or inside status bar? 
-          Let's put it as a toggleable section at the top of the main content area */}
       <div className="lg:hidden px-4 pt-4">
         <Card className="bg-card/50 border-border/50">
           {auraContent}

@@ -1,4 +1,4 @@
-import { Leprechaun, Trait, GameEvent, EventType, DieType, Die } from './game-types';
+import { Leprechaun, Trait, GameEvent, EventType, DieType, Die, MetaState } from './game-types';
 
 const LEPRECHAUN_NAMES = ['Seamus', 'Finnegan', 'Liam', 'Cillian', 'Padraig', 'Darby', 'Eoin'];
 const LEPRECHAUN_TITLES = ['The Bold', 'The Cursed', 'The Greedy', 'The Lucky', 'The Drunkard', 'The Sly'];
@@ -15,10 +15,15 @@ const DEBUFFS: Trait[] = [
   { name: 'Clumsy Boots', description: 'Riskier dice rolls.', type: 'DEBUFF', impact: -5 },
 ];
 
+export const META_UPGRADES = [
+  { id: 'extra_event', name: 'Expanded Horizons', description: 'Adds more complex event types to the map.', cost: 150 },
+  { id: 'wild_luck', name: 'Pot of Wonders', description: 'Increases the chance of WILD dice appearing.', cost: 300 },
+  { id: 'aura_mastery', name: 'Aura Mastery', description: 'Unlocks a 4th Aura slot for permanent runs.', cost: 600, requirementLevel: 2 },
+];
+
 export const generateLeprechaun = (): Leprechaun => {
   const name = LEPRECHAUN_NAMES[Math.floor(Math.random() * LEPRECHAUN_NAMES.length)];
   const title = LEPRECHAUN_TITLES[Math.floor(Math.random() * LEPRECHAUN_TITLES.length)];
-  const traitPool = [...BUFFS, ...DEBUFFS];
   const selectedTraits = [
     BUFFS[Math.floor(Math.random() * BUFFS.length)],
     DEBUFFS[Math.floor(Math.random() * DEBUFFS.length)]
@@ -32,7 +37,7 @@ export const generateLeprechaun = (): Leprechaun => {
   };
 };
 
-export const generateEvents = (nodeIndex: number): GameEvent[] => {
+export const generateEvents = (nodeIndex: number, meta: MetaState): GameEvent[] => {
   if (nodeIndex % 5 === 0 && nodeIndex !== 0) {
     return [{
       id: Math.random().toString(),
@@ -43,29 +48,47 @@ export const generateEvents = (nodeIndex: number): GameEvent[] => {
   }
 
   const pool: EventType[] = ['RISK', 'FORTUNE', 'MYSTERY'];
-  return Array.from({ length: 3 }).map((_, i) => {
+  if (meta.purchasedUpgradeIds.includes('extra_event')) {
+    pool.push('LEGENDARY');
+  }
+
+  const count = meta.level >= 2 ? 4 : 3;
+
+  return Array.from({ length: count }).map((_, i) => {
     const type = pool[Math.floor(Math.random() * pool.length)];
     return {
       id: Math.random().toString(),
       type,
-      title: `${type} Node ${nodeIndex}-${i+1}`,
+      title: getEventTitle(type, nodeIndex, i),
       description: getEventDescription(type)
     };
   });
 };
+
+const getEventTitle = (type: EventType, node: number, index: number) => {
+  if (type === 'LEGENDARY') return 'The Gilded Mist';
+  return `${type} Node ${node}-${index+1}`;
+}
 
 const getEventDescription = (type: EventType): string => {
   switch(type) {
     case 'RISK': return 'A dark thicket lies ahead. Great riches or deep corruption await.';
     case 'FORTUNE': return 'A patch of clovers shimmers in the light. A safe place to rest.';
     case 'MYSTERY': return 'An old stone bridge with a riddle carved into the side.';
+    case 'LEGENDARY': return 'A blinding light breaks through the fog. This path leads to forbidden wealth.';
     default: return 'Something unknown beckons.';
   }
 };
 
-export const rollDice = (count: number, types: DieType[]): Die[] => {
+export const rollDice = (count: number, meta: MetaState): Die[] => {
+  const types: DieType[] = ['GOLD', 'CLOVER', 'CORRUPTION'];
+  
+  // Wild dice chance increases with upgrade
+  const wildChance = meta.purchasedUpgradeIds.includes('wild_luck') ? 0.25 : 0.1;
+  
   return Array.from({ length: count }).map(() => {
-    const type = types[Math.floor(Math.random() * types.length)];
+    const isWild = Math.random() < wildChance;
+    const type = isWild ? 'WILD' : types[Math.floor(Math.random() * types.length)];
     return {
       id: Math.random().toString(),
       type,

@@ -20,7 +20,7 @@ export interface Leprechaun {
   portrait: string;
 }
 
-export type EventType = 'RISK' | 'FORTUNE' | 'MYSTERY' | 'BOSS';
+export type EventType = 'RISK' | 'FORTUNE' | 'MYSTERY' | 'BOSS' | 'LEGENDARY';
 
 export interface GameEvent {
   id: string;
@@ -30,8 +30,22 @@ export interface GameEvent {
   resolutionText?: string;
 }
 
+export interface MetaUpgrade {
+  id: string;
+  name: string;
+  description: string;
+  cost: number;
+  requirementLevel?: number;
+}
+
+export interface MetaState {
+  level: number; // 1: 200 goal, 2: 500 goal, etc.
+  totalGoldVault: number;
+  purchasedUpgradeIds: string[];
+}
+
 export interface RunState {
-  status: 'STARTING' | 'PLAYING' | 'EVENT' | 'BOSS' | 'WON' | 'LOST';
+  status: 'STARTING' | 'PLAYING' | 'EVENT' | 'BOSS' | 'WON' | 'LOST' | 'SHOP';
   leprechaun: Leprechaun | null;
   corruption: number;
   gold: number;
@@ -40,10 +54,4 @@ export interface RunState {
   currentEvents: GameEvent[];
   activeEvent: GameEvent | null;
   recentRolls: Die[];
-}
-
-export interface MetaState {
-  totalGold: number;
-  unlockedDice: DieType[];
-  metaTraits: Trait[];
 }
