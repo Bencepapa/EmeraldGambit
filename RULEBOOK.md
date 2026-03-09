@@ -6,10 +6,14 @@ Welcome to the **Emerald Gambit**, a St. Patrick's themed roguelite where luck i
 Navigate through the mystical mists of Ireland, collect enough gold to satisfy the Tavern's goal, and avoid letting the **Corruption** consume you.
 
 ### Current Goals:
-- **Meta Level 1:** Reach **200 Gold**. (Corruption builds faster: +8 base per roll)
-- **Meta Level 2+:** Reach **500 Gold**. (Corruption builds slower: +5 base per roll)
+- **Meta Level 1:** Reach **200 Gold**.
+  - **Base Corruption:** +8 per roll.
+  - **Max Corruption:** **100%** (Failure state).
+- **Meta Level 2+:** Reach **500 Gold**.
+  - **Base Corruption:** +5 per roll (Corruption builds slower).
+  - **Max Corruption:** **100%** (Failure state).
 
-If your Corruption reaches **100%**, your run ends and you lose all gold carried in that specific run.
+If your Corruption reaches **100%**, your run ends immediately and you lose all gold carried in that specific run.
 
 ---
 
@@ -87,4 +91,4 @@ Gold successfully returned to the Tavern (by winning a run) is stored in your **
 ## 💡 Strategy Tips
 - **Manage your Aura:** Sometimes it's better to put a high-value Clover in your Aura if you anticipate a long run, rather than using it for an instant fix.
 - **WILD is King:** Rainbow dice provide the best of both worlds. Prioritize them for instant impact if you're in trouble, or aura if you're stable.
-- **Watch the Mists:** Higher Meta Levels have higher base corruption rates. Don't get greedy if your Clover aura is empty!
+- **Watch the Mists:** Higher Meta Levels have higher gold requirements but more manageable base corruption rates. Don't get greedy if your Clover aura is empty!
