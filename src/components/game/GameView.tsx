@@ -35,7 +35,6 @@ export function GameView() {
     recentRolls: [],
   });
 
-  // Load meta on mount to avoid hydration mismatch
   useEffect(() => {
     const saved = localStorage.getItem('emerald_gambit_meta');
     if (saved) {
@@ -48,7 +47,6 @@ export function GameView() {
     setHasLoadedMeta(true);
   }, []);
 
-  // Save meta only after initial load to avoid overwriting with defaults
   useEffect(() => {
     if (hasLoadedMeta) {
       localStorage.setItem('emerald_gambit_meta', JSON.stringify(meta));
@@ -111,12 +109,10 @@ export function GameView() {
   };
 
   const resolveEvent = (usedDice: Die[], auraTypes: DieType[]) => {
-    // Base Impact - Harder on Level 1
     let corruptionGain = meta.level === 1 ? 8 : 5;
     let goldGain = 20;
     let activeTriggers: string[] = [];
 
-    // Dice Impact
     let cloverCount = 0;
     usedDice.forEach(die => {
       if (die.type === 'GOLD') goldGain += die.value * 5;
@@ -128,7 +124,6 @@ export function GameView() {
       if (die.type === 'WILD') { goldGain += 10; corruptionGain -= 2; }
     });
 
-    // Artifact: Four-Leaf Clover
     const hasFourLeaf = state.artifacts.some(a => a.id === 'artifact_four_leaf_clover');
     if (hasFourLeaf && cloverCount >= 2) {
       activeTriggers.push('artifact_four_leaf_clover');
@@ -140,7 +135,6 @@ export function GameView() {
       corruptionGain -= (luckDiceImpact * (multiplier - 1));
     }
 
-    // Aura Passives
     state.auraSlots.forEach(type => {
       if (type === 'GOLD') goldGain += 5;
       if (type === 'CLOVER') corruptionGain -= 2;
@@ -148,10 +142,10 @@ export function GameView() {
       if (type === 'WILD') { goldGain += 3; corruptionGain -= 1; }
     });
 
-    // Artifact: Cursed Pot
-    const hasCursedPot = state.artifacts.some(a => a.id === 'artifact_cursed_pot');
-    if (hasCursedPot && goldGain > 0) {
+    const hasGoldenPot = state.artifacts.some(a => a.id === 'artifact_cursed_pot');
+    if (hasGoldenPot && goldGain > 0) {
       activeTriggers.push('artifact_cursed_pot');
+      goldGain *= 2; 
       corruptionGain += Math.floor(goldGain / 10);
     }
 
@@ -233,7 +227,6 @@ export function GameView() {
   }
 
   if (state.status === 'META_SHOP') {
-    // Tavern meta-shop (The Ledger)
     return (
       <div className="min-h-screen bg-background p-6">
         <div className="max-w-4xl mx-auto">

@@ -27,10 +27,10 @@ export const ARTIFACT_POOL: Artifact[] = [
   },
   {
     id: 'artifact_cursed_pot',
-    name: 'Cursed Pot',
-    description: 'Every 10 gold obtained increases corruption by 1.',
+    name: 'Golden Pot',
+    description: 'Doubles all Gold gains, but adds +1 Corruption for every 10 Gold obtained.',
     imageUrl: 'https://picsum.photos/seed/art-pot/200/200',
-    cost: 80,
+    cost: 120,
     type: 'TRIGGERED'
   }
 ];
@@ -64,7 +64,7 @@ const getEventImage = (type: EventType): string => {
     MYSTERY: 'card-mystery',
     BOSS: 'card-boss',
     LEGENDARY: 'card-legendary',
-    SHOP: 'card-mystery' // Reusing mystery for shop or add card-shop to placeholders
+    SHOP: 'card-mystery'
   };
   return PlaceHolderImages.find(img => img.id === mapping[type])?.imageUrl || '';
 };

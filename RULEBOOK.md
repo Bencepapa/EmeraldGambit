@@ -6,7 +6,7 @@ Welcome to the **Emerald Gambit**, a St. Patrick's themed roguelite where luck i
 Navigate through the mystical mists of Ireland, collect enough gold to satisfy the Tavern's goal, and avoid letting the **Corruption** consume you.
 
 ### Current Goals:
-- **Meta Level 1:** Reach **200 Gold**.
+- **Meta Level 1:** Reach **200 Gold**. (Corruption builds faster)
 - **Meta Level 2+:** Reach **500 Gold**.
 
 If your Corruption reaches **100%**, your run ends and you lose all gold carried in that specific run.
@@ -44,11 +44,19 @@ These dice stay in your Aura slots (Max 3 slots, upgradable to 4). Every time yo
 
 ---
 
+## 🏺 Artifacts
+Special items that provide unique rules or multipliers.
+- **Four-Leaf Clover:** Rolling 2 or more Clovers in one turn multiplies the Luck impact (x2 for two, x3 for three).
+- **Golden Pot:** Doubles all Gold gains for the turn, but increases Corruption by +1 for every 10 Gold obtained (calculated after doubling).
+
+---
+
 ## 🗺️ Event Types
 - **RISK (Dark Forest):** Dangerous paths that often lead to higher gold or higher corruption.
 - **FORTUNE (Clover Field):** Safer areas focused on recovery and steady gains.
 - **MYSTERY (Old Bridge):** Unpredictable encounters with varying outcomes.
 - **LEGENDARY (Rainbow):** Rare, high-value nodes unlocked through the Tavern Shop.
+- **SHOP (Paddy's Post):** Buy artifacts with your current run's Gold.
 - **BOSS (Mechanical Pot):** Appears every 5 nodes. A major hurdle that tests your accumulated luck.
 
 ---
