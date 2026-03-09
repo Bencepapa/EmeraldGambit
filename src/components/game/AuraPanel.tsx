@@ -59,9 +59,9 @@ export function AuraPanel({ auraSlots, maxSlots = 3 }: AuraPanelProps) {
                 <div 
                   className={`w-12 h-12 mx-auto rounded-lg border-2 flex items-center justify-center transition-all cursor-pointer overflow-hidden ${
                     type 
-                      ? 'bg-secondary border-primary gold-glow' 
+                      ? 'bg-secondary border-primary gold-glow aura-slot-enter' 
                       : 'bg-muted border-dashed border-muted-foreground/30 opacity-50'
-                  }`}
+                  } hover:scale-110`}
                 >
                   {type && imageUrl && (
                     <Image 

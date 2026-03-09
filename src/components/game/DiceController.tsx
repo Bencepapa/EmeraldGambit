@@ -14,6 +14,7 @@ interface DiceControllerProps {
 
 export function DiceController({ meta, onRollComplete }: DiceControllerProps) {
   const [isRolling, setIsRolling] = useState(false);
+  const [isResolving, setIsResolving] = useState(false);
   const [currentRoll, setCurrentRoll] = useState<Die[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
@@ -28,6 +29,7 @@ export function DiceController({ meta, onRollComplete }: DiceControllerProps) {
   };
 
   const toggleSelect = (id: string) => {
+    if (isResolving) return;
     if (selectedIds.includes(id)) {
       setSelectedIds(prev => prev.filter(i => i !== id));
     } else {
@@ -38,10 +40,15 @@ export function DiceController({ meta, onRollComplete }: DiceControllerProps) {
   };
 
   const confirm = () => {
-    const used = currentRoll.filter(d => selectedIds.includes(d.id));
-    const aura = currentRoll.filter(d => !selectedIds.includes(d.id)).map(d => d.type);
-    onRollComplete(used, aura);
-    setCurrentRoll([]);
+    setIsResolving(true);
+    // Allow animation to play before triggering state update in parent
+    setTimeout(() => {
+      const used = currentRoll.filter(d => selectedIds.includes(d.id));
+      const aura = currentRoll.filter(d => !selectedIds.includes(d.id)).map(d => d.type);
+      onRollComplete(used, aura);
+      setCurrentRoll([]);
+      setIsResolving(false);
+    }, 600);
   };
 
   const getImpactText = (die: Die) => {
@@ -72,7 +79,7 @@ export function DiceController({ meta, onRollComplete }: DiceControllerProps) {
   };
 
   return (
-    <div className="bg-card p-6 rounded-2xl border border-border shadow-2xl max-w-md mx-auto w-full">
+    <div className="bg-card p-6 rounded-2xl border border-border shadow-2xl max-w-md mx-auto w-full relative overflow-hidden">
       <div className="text-center mb-6">
         <h3 className="text-lg font-bold text-primary mb-1">Roll Your Luck</h3>
         <p className="text-sm text-muted-foreground italic">
@@ -85,18 +92,23 @@ export function DiceController({ meta, onRollComplete }: DiceControllerProps) {
       <div className="grid grid-cols-2 gap-4 mb-8">
         {currentRoll.length === 0 ? (
           <div className="col-span-2 h-32 flex items-center justify-center bg-muted/30 rounded-lg border-2 border-dashed border-border">
-             <Button onClick={handleRoll} disabled={isRolling} className="gap-2 h-14 px-8 text-lg emerald-glow">
+             <Button onClick={handleRoll} disabled={isRolling} className="gap-2 h-14 px-8 text-lg emerald-glow transition-all hover:scale-105">
               <Dices /> {isRolling ? 'Rolling...' : 'Throw Dice'}
             </Button>
           </div>
         ) : (
           currentRoll.map((die) => {
             const isSelected = selectedIds.includes(die.id);
+            const animationClass = isResolving 
+              ? (isSelected ? "animate-fly-status" : "animate-fly-aura") 
+              : "";
+
             return (
               <button
                 key={die.id}
                 onClick={() => toggleSelect(die.id)}
-                className={`group relative h-40 rounded-xl border-2 overflow-hidden transition-all ${
+                disabled={isResolving}
+                className={`group relative h-40 rounded-xl border-2 overflow-hidden transition-all ${animationClass} ${
                   isSelected 
                     ? 'border-accent scale-105 shadow-lg' 
                     : 'border-border hover:border-primary/50'
@@ -124,7 +136,7 @@ export function DiceController({ meta, onRollComplete }: DiceControllerProps) {
                   </div>
                 </div>
 
-                {!isSelected && (
+                {!isSelected && !isResolving && (
                   <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                     <span className="text-[10px] text-white font-bold text-center px-2">
                       Will grant:<br/>{getAuraImpactText(die.type)}
@@ -146,10 +158,10 @@ export function DiceController({ meta, onRollComplete }: DiceControllerProps) {
           </div>
           <Button 
             onClick={confirm} 
-            disabled={selectedIds.length !== 2}
-            className="w-full h-12 bg-accent text-accent-foreground hover:bg-accent/90 gold-glow font-bold"
+            disabled={selectedIds.length !== 2 || isResolving}
+            className="w-full h-12 bg-accent text-accent-foreground hover:bg-accent/90 gold-glow font-bold transition-all disabled:opacity-50"
           >
-            {selectedIds.length === 2 ? "Confirm Selections" : `Select ${2 - selectedIds.length} More`}
+            {isResolving ? "Resolving Luck..." : (selectedIds.length === 2 ? "Confirm Selections" : `Select ${2 - selectedIds.length} More`)}
           </Button>
         </div>
       )}
