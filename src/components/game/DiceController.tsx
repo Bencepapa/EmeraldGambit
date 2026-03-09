@@ -103,13 +103,17 @@ export function DiceController({ meta, onRollComplete }: DiceControllerProps) {
                 }`}
               >
                 <div className="absolute inset-0">
-                  <Image 
-                    src={die.imageUrl} 
-                    alt={die.type} 
-                    fill 
-                    className={`object-cover transition-opacity ${isSelected ? 'opacity-100' : 'opacity-60 group-hover:opacity-80'}`}
-                    data-ai-hint={getImageHint(die.type)}
-                  />
+                  {die.imageUrl ? (
+                    <Image 
+                      src={die.imageUrl} 
+                      alt={die.type} 
+                      fill 
+                      className={`object-cover transition-opacity ${isSelected ? 'opacity-100' : 'opacity-60 group-hover:opacity-80'}`}
+                      data-ai-hint={getImageHint(die.type)}
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-muted" />
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                 </div>
                 

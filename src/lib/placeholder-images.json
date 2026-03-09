@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "leprechaun-hero",
+      "description": "A charismatic leprechaun holding a gold coin",
+      "imageUrl": "https://picsum.photos/seed/emerald-gambit-hero/800/600",
+      "imageHint": "leprechaun gold"
+    },
+    {
+      "id": "dice-gold",
+      "description": "A golden dice face with a coin symbol",
+      "imageUrl": "https://picsum.photos/seed/dice-gold/200/200",
+      "imageHint": "gold dice"
+    },
+    {
+      "id": "dice-clover",
+      "description": "A green dice face with a lucky clover",
+      "imageUrl": "https://picsum.photos/seed/dice-lucky/200/200",
+      "imageHint": "clover dice"
+    },
+    {
+      "id": "dice-corruption",
+      "description": "A dark dice face with a skull symbol",
+      "imageUrl": "https://picsum.photos/seed/dice-cursed/200/200",
+      "imageHint": "skull dice"
+    },
+    {
+      "id": "dice-wild",
+      "description": "A glowing prismatic dice face",
+      "imageUrl": "https://picsum.photos/seed/dice-magic/200/200",
+      "imageHint": "magic dice"
+    },
+    {
+      "id": "card-risk",
+      "description": "A dark forest path with a dangerous glow",
+      "imageUrl": "https://picsum.photos/seed/card-risk/400/600",
+      "imageHint": "dark forest"
+    },
+    {
+      "id": "card-fortune",
+      "description": "A sunny meadow filled with four-leaf clovers",
+      "imageUrl": "https://picsum.photos/seed/card-lucky/400/600",
+      "imageHint": "clover field"
+    },
+    {
+      "id": "card-mystery",
+      "description": "An ancient stone bridge shrouded in fog",
+      "imageUrl": "https://picsum.photos/seed/card-mystery/400/600",
+      "imageHint": "mysterious bridge"
+    },
+    {
+      "id": "card-legendary",
+      "description": "A shimmering rainbow ending in a pot of gold",
+      "imageUrl": "https://picsum.photos/seed/card-legendary/400/600",
+      "imageHint": "rainbow gold"
+    },
+    {
+      "id": "card-boss",
+      "description": "A giant mechanical pot of gold with glowing eyes",
+      "imageUrl": "https://picsum.photos/seed/card-boss/400/600",
+      "imageHint": "mechanical monster"
+    }
+  ]
 }

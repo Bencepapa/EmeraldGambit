@@ -42,13 +42,19 @@ export function EventSystem({ state, meta, onSelectEvent, onResolveEvent }: Even
               onClick={() => onSelectEvent(event)}
             >
               <div className="relative h-48 w-full">
-                <Image 
-                  src={event.imageUrl} 
-                  alt={event.title} 
-                  fill 
-                  className="object-cover group-hover:scale-110 transition-transform duration-500"
-                  data-ai-hint={getImageHint(event.type)}
-                />
+                {event.imageUrl ? (
+                  <Image 
+                    src={event.imageUrl} 
+                    alt={event.title} 
+                    fill 
+                    className="object-cover group-hover:scale-110 transition-transform duration-500"
+                    data-ai-hint={getImageHint(event.type)}
+                  />
+                ) : (
+                  <div className="w-full h-full bg-muted flex items-center justify-center">
+                    <span className="text-xs text-muted-foreground">{event.type}</span>
+                  </div>
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                 <div className="absolute bottom-2 left-2">
                   <Badge variant={event.type === 'LEGENDARY' ? 'accent' : 'default'}>{event.type}</Badge>
@@ -75,14 +81,18 @@ export function EventSystem({ state, meta, onSelectEvent, onResolveEvent }: Even
       <div className="max-w-xl mx-auto py-12 px-4">
         <div className="mb-8 text-center">
            <div className={`mx-auto mb-6 w-32 h-48 rounded-xl overflow-hidden border-4 shadow-xl ${status === 'BOSS' || activeEvent?.type === 'LEGENDARY' ? 'border-accent gold-glow' : 'border-primary emerald-glow'}`}>
-            <Image 
-              src={activeEvent?.imageUrl || ''} 
-              alt={activeEvent?.title || ''} 
-              width={128}
-              height={192}
-              className="object-cover w-full h-full"
-              data-ai-hint={getImageHint(activeEvent?.type || '')}
-            />
+            {activeEvent?.imageUrl ? (
+              <Image 
+                src={activeEvent.imageUrl} 
+                alt={activeEvent.title || 'Event'} 
+                width={128}
+                height={192}
+                className="object-cover w-full h-full"
+                data-ai-hint={getImageHint(activeEvent.type || '')}
+              />
+            ) : (
+              <div className="w-full h-full bg-muted flex items-center justify-center" />
+            )}
           </div>
           <h2 className="text-3xl font-bold mb-4">{activeEvent?.title}</h2>
           <p className="text-lg text-muted-foreground italic mb-10 leading-relaxed">

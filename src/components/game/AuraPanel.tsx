@@ -20,7 +20,7 @@ export function AuraPanel({ auraSlots, maxSlots = 3 }: AuraPanelProps) {
       CORRUPTION: 'dice-corruption',
       WILD: 'dice-wild'
     };
-    return PlaceHolderImages.find(img => img.id === mapping[type])?.imageUrl || '';
+    return PlaceHolderImages.find(img => img.id === mapping[type])?.imageUrl || null;
   };
 
   const getAuraInfo = (type: DieType) => {
@@ -51,6 +51,8 @@ export function AuraPanel({ auraSlots, maxSlots = 3 }: AuraPanelProps) {
         {Array.from({ length: maxSlots }).map((_, idx) => {
           const type = auraSlots[idx];
           const info = type ? getAuraInfo(type) : null;
+          const imageUrl = type ? getDiceImage(type) : null;
+          
           return (
             <Popover key={idx}>
               <PopoverTrigger asChild>
@@ -61,9 +63,9 @@ export function AuraPanel({ auraSlots, maxSlots = 3 }: AuraPanelProps) {
                       : 'bg-muted border-dashed border-muted-foreground/30 opacity-50'
                   }`}
                 >
-                  {type && (
+                  {type && imageUrl && (
                     <Image 
-                      src={getDiceImage(type)} 
+                      src={imageUrl} 
                       alt={type} 
                       width={48} 
                       height={48} 
