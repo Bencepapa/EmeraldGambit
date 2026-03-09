@@ -57,7 +57,7 @@ export interface MetaState {
 }
 
 export interface RunState {
-  status: 'STARTING' | 'PLAYING' | 'EVENT' | 'BOSS' | 'WON' | 'LOST' | 'SHOP';
+  status: 'STARTING' | 'PLAYING' | 'EVENT' | 'BOSS' | 'WON' | 'LOST' | 'SHOP' | 'META_SHOP';
   leprechaun: Leprechaun | null;
   corruption: number;
   gold: number;

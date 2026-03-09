@@ -133,12 +133,10 @@ export function GameView() {
     if (hasFourLeaf && cloverCount >= 2) {
       activeTriggers.push('artifact_four_leaf_clover');
       const multiplier = cloverCount === 2 ? 2 : 3;
-      // We apply the multiplier to the final luck impact of the dice
       const luckDiceImpact = usedDice
         .filter(d => d.type === 'CLOVER')
         .reduce((sum, d) => sum + d.value, 0);
       
-      // We already subtracted the base impact, so we subtract the "extra" from the multiplier
       corruptionGain -= (luckDiceImpact * (multiplier - 1));
     }
 
@@ -226,7 +224,7 @@ export function GameView() {
           <Button onClick={startRun} size="lg" className="h-16 px-12 text-2xl font-bold emerald-glow">
             <Sparkles className="mr-2" /> Start Run
           </Button>
-          <Button variant="outline" size="lg" className="h-16 px-12 text-2xl font-bold border-accent/30 text-accent hover:bg-accent/10" onClick={() => setState(prev => ({...prev, status: 'SHOP'}))}>
+          <Button variant="outline" size="lg" className="h-16 px-12 text-2xl font-bold border-accent/30 text-accent hover:bg-accent/10" onClick={() => setState(prev => ({...prev, status: 'META_SHOP'}))}>
             <ShoppingBag className="mr-2" /> Tavern Shop
           </Button>
         </div>
@@ -234,7 +232,7 @@ export function GameView() {
     );
   }
 
-  if (state.status === 'SHOP') {
+  if (state.status === 'META_SHOP') {
     // Tavern meta-shop (The Ledger)
     return (
       <div className="min-h-screen bg-background p-6">
