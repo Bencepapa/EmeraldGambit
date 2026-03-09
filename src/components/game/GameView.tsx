@@ -13,15 +13,16 @@ import { Sparkles, Clover, Coins, ArrowRight, ShoppingBag } from "lucide-react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 
+const META_STORAGE_KEY = 'emerald_gambit_meta';
+const RUN_STORAGE_KEY = 'emerald_gambit_run_state';
+
 export function GameView() {
   const [meta, setMeta] = useState<MetaState>({ 
     level: 1, 
     totalGoldVault: 0, 
     purchasedUpgradeIds: [] 
   });
-  const [hasLoadedMeta, setHasLoadedMeta] = useState(false);
-  const [activeArtifactTriggers, setActiveArtifactTriggers] = useState<string[]>([]);
-
+  
   const [state, setState] = useState<RunState>({
     status: 'STARTING',
     leprechaun: null,
@@ -35,23 +36,44 @@ export function GameView() {
     recentRolls: [],
   });
 
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const [activeArtifactTriggers, setActiveArtifactTriggers] = useState<string[]>([]);
+
+  // Initial Load from LocalStorage
   useEffect(() => {
-    const saved = localStorage.getItem('emerald_gambit_meta');
-    if (saved) {
+    const savedMeta = localStorage.getItem(META_STORAGE_KEY);
+    const savedRun = localStorage.getItem(RUN_STORAGE_KEY);
+
+    if (savedMeta) {
       try {
-        setMeta(JSON.parse(saved));
+        setMeta(JSON.parse(savedMeta));
       } catch (e) {
-        console.error("Failed to parse meta from localStorage", e);
+        console.error("Failed to parse meta", e);
       }
     }
-    setHasLoadedMeta(true);
+
+    if (savedRun) {
+      try {
+        const parsedRun = JSON.parse(savedRun);
+        // Only restore if the run was actually active
+        if (parsedRun.status !== 'STARTING') {
+          setState(parsedRun);
+        }
+      } catch (e) {
+        console.error("Failed to parse run state", e);
+      }
+    }
+    
+    setHasLoaded(true);
   }, []);
 
+  // Save to LocalStorage whenever state or meta changes
   useEffect(() => {
-    if (hasLoadedMeta) {
-      localStorage.setItem('emerald_gambit_meta', JSON.stringify(meta));
+    if (hasLoaded) {
+      localStorage.setItem(META_STORAGE_KEY, JSON.stringify(meta));
+      localStorage.setItem(RUN_STORAGE_KEY, JSON.stringify(state));
     }
-  }, [meta, hasLoadedMeta]);
+  }, [meta, state, hasLoaded]);
 
   const targetGold = meta.level === 1 ? 200 : 500;
 
@@ -76,7 +98,7 @@ export function GameView() {
     if (goldEarned > 0) {
       setMeta(prev => ({ ...prev, totalGoldVault: prev.totalGoldVault + goldEarned }));
     }
-    setState({
+    const initialState: RunState = {
       status: 'STARTING',
       leprechaun: null,
       corruption: 0,
@@ -87,7 +109,10 @@ export function GameView() {
       currentEvents: [],
       activeEvent: null,
       recentRolls: [],
-    });
+    };
+    setState(initialState);
+    // Explicitly clear run storage on return to tavern
+    localStorage.setItem(RUN_STORAGE_KEY, JSON.stringify(initialState));
   };
 
   const selectEvent = (event: GameEvent) => {
@@ -256,6 +281,12 @@ export function GameView() {
       }));
     }
   };
+
+  if (!hasLoaded) {
+    return <div className="min-h-screen bg-background flex items-center justify-center">
+      <p className="text-primary font-bold animate-pulse">Entering the Mists...</p>
+    </div>;
+  }
 
   if (state.status === 'STARTING') {
     return (
