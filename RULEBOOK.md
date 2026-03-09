@@ -28,6 +28,21 @@ If your Corruption reaches **100%**, your run ends immediately and you lose all 
 
 ---
 
+## 👤 Leprechaun Traits
+Every Leprechaun is unique, born with one blessing and one curse.
+
+### ✨ Buffs (Blessings)
+- **Four-Leaf Finder:** A rare gift that grants a small chance to completely ignore corruption gains from any source.
+- **Gilded Tongue:** Your charisma pays off; you gain **20% more gold** from all event-based rewards.
+- **Rainbow Walker:** You can sense the hidden paths, unlocking special and rewarding **Mystery nodes** more frequently.
+
+### 💀 Debuffs (Curses)
+- **Holey Pockets:** Gold seems to slip away; you lose a portion of your current gold every **3 nodes** traveled.
+- **Soured Stout:** The mist gets to your head; your total Corruption increases **15% faster** than normal.
+- **Clumsy Boots:** Your movements are loud and awkward, leading to **riskier dice rolls** with higher corruption faces appearing more often.
+
+---
+
 ## ✨ Dice & Impacts
 
 ### Instant Impact (Selected Dice)
@@ -48,10 +63,11 @@ These dice stay in your Aura slots (Max 3 slots, upgradable to 4). Every time yo
 
 ---
 
-## 🏺 Artifacts
-Special items that provide unique rules or multipliers.
-- **Four-Leaf Clover:** Rolling 2 or more Clovers in one turn multiplies the Luck impact (x2 for two, x3 for three).
-- **Golden Pot:** Doubles all Gold gains for the turn, but increases Corruption by +1 for every 10 Gold obtained (calculated after doubling).
+## 🏺 Artifacts (Shop Items)
+Special items obtained from **Paddy's Trading Post** that provide unique rules or multipliers.
+
+- **Four-Leaf Clover (100 Gold):** The ultimate symbol of luck. Rolling 2 or more Clovers in a single turn multiplies the Luck impact (x2 for two clovers, x3 for three clovers).
+- **Golden Pot (120 Gold):** High risk, legendary reward. **Doubles all Gold gains** for the turn, but leaks corruption into your soul, increasing Corruption by **+1 for every 10 Gold** obtained (calculated after the doubling).
 
 ---
 
@@ -65,30 +81,30 @@ Appearing every 5 nodes, Bosses are persistent challenges that require multiple 
 
 ### 👤 The Corrupted Leprechaun
 - **Requirement:** Must absorb **100 Corruption Essence**.
-- **Mechanics:** The boss consumes **half** of all Corruption you roll. The other half still affects your meter.
+- **Mechanics:** The boss acts as a conduit, consuming **half** of all Corruption you roll. The other half still affects your meter.
 - **Benefit:** WILD dice still lower your meter as usual, making them vital for survival during this encounter.
 
 ---
 
 ## 🗺️ Event Types
-- **RISK (Dark Forest):** Dangerous paths that often lead to higher gold or higher corruption.
+- **RISK (Dark Thicket):** Dangerous paths that often lead to higher gold or higher corruption.
 - **FORTUNE (Clover Field):** Safer areas focused on recovery and steady gains.
-- **MYSTERY (Old Bridge):** Unpredictable encounters with varying outcomes.
-- **LEGENDARY (Rainbow):** Rare, high-value nodes unlocked through the Tavern Shop.
-- **SHOP (Paddy's Post):** Buy artifacts with your current run's Gold.
+- **MYSTERY (Old Stone Bridge):** Unpredictable encounters with varying outcomes or riddles.
+- **LEGENDARY (Gilded Mist):** Rare, high-value nodes unlocked through the Tavern Shop.
+- **SHOP (Paddy's Post):** Buy powerful artifacts with your current run's Gold.
 
 ---
 
 ## 📈 Meta Progression (The Ledger)
-Gold successfully returned to the Tavern (by winning a run) is stored in your **Vault**. You can use this gold in **The Ledger (Shop)** to buy permanent upgrades:
+Gold successfully returned to the Tavern (by winning a run) is stored in your **Vault**. Use it in **The Ledger** for permanent upgrades:
 
 - **Expanded Horizons (150 Gold):** Unlocks **Legendary** nodes.
-- **Pot of Wonders (300 Gold):** Increases the chance for **WILD** dice to appear in rolls.
+- **Pot of Wonders (300 Gold):** Increases the chance for **WILD** dice to appear.
 - **Aura Mastery (600 Gold):** Unlocks a **4th Aura slot** (Requires Meta Level 2).
 
 ---
 
 ## 💡 Strategy Tips
-- **Manage your Aura:** Sometimes it's better to put a high-value Clover in your Aura if you anticipate a long run, rather than using it for an instant fix.
-- **WILD is King:** Rainbow dice provide the best of both worlds. Prioritize them for instant impact if you're in trouble, or aura if you're stable.
-- **Watch the Mists:** Higher Meta Levels have higher gold requirements but more manageable base corruption rates. Don't get greedy if your Clover aura is empty!
+- **Manage your Aura:** Sometimes it's better to put a high-value Clover in your Aura if you anticipate a long run.
+- **WILD is King:** Rainbow dice are the most versatile tools in your bag.
+- **Watch the Mists:** Don't get greedy if your Clover aura is empty! Corruption builds fast!
