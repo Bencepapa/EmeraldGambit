@@ -1,10 +1,10 @@
 "use client"
 
-import { GameEvent, RunState, Die, MetaState } from "@/lib/game-types";
+import { GameEvent, RunState, Die, MetaState, Artifact } from "@/lib/game-types";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DiceController } from "./DiceController";
-import { Map, ChevronRight } from "lucide-react";
+import { Map, ChevronRight, ShoppingCart, Coins } from "lucide-react";
 import Image from "next/image";
 
 interface EventSystemProps {
@@ -12,9 +12,10 @@ interface EventSystemProps {
   meta: MetaState;
   onSelectEvent: (event: GameEvent) => void;
   onResolveEvent: (usedDice: Die[], auraTypes: string[]) => void;
+  onBuyArtifact: (artifact: Artifact) => void;
 }
 
-export function EventSystem({ state, meta, onSelectEvent, onResolveEvent }: EventSystemProps) {
+export function EventSystem({ state, meta, onSelectEvent, onResolveEvent, onBuyArtifact }: EventSystemProps) {
   const { status, currentEvents, activeEvent } = state;
 
   const getImageHint = (type: string) => {
@@ -24,6 +25,7 @@ export function EventSystem({ state, meta, onSelectEvent, onResolveEvent }: Even
       case 'MYSTERY': return 'mysterious bridge';
       case 'LEGENDARY': return 'rainbow gold';
       case 'BOSS': return 'mechanical monster';
+      case 'SHOP': return 'merchant booth';
       default: return 'magic forest';
     }
   };
@@ -38,7 +40,7 @@ export function EventSystem({ state, meta, onSelectEvent, onResolveEvent }: Even
           {currentEvents.map((event) => (
             <Card 
               key={event.id} 
-              className={`overflow-hidden hover:border-primary transition-all cursor-pointer group hover:-translate-y-2 bg-card/50 backdrop-blur-sm ${event.type === 'LEGENDARY' ? 'border-accent gold-glow' : ''}`}
+              className={`overflow-hidden hover:border-primary transition-all cursor-pointer group hover:-translate-y-2 bg-card/50 backdrop-blur-sm ${event.type === 'LEGENDARY' ? 'border-accent gold-glow' : ''} ${event.type === 'SHOP' ? 'border-primary/50' : ''}`}
               onClick={() => onSelectEvent(event)}
             >
               <div className="relative h-48 w-full">
@@ -66,11 +68,64 @@ export function EventSystem({ state, meta, onSelectEvent, onResolveEvent }: Even
               <CardContent className="p-4 pt-0">
                 <CardDescription className="text-xs leading-relaxed">{event.description}</CardDescription>
                 <Button variant="ghost" size="sm" className="w-full mt-4 group-hover:text-primary p-0">
-                  Venture Forth <ChevronRight size={14}/>
+                  {event.type === 'SHOP' ? 'Visit Shop' : 'Venture Forth'} <ChevronRight size={14}/>
                 </Button>
               </CardContent>
             </Card>
           ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (status === 'SHOP') {
+    return (
+      <div className="max-w-xl mx-auto py-12 px-4">
+        <div className="text-center mb-10">
+          <ShoppingCart size={48} className="text-primary mx-auto mb-4" />
+          <h2 className="text-3xl font-bold">{activeEvent?.title}</h2>
+          <p className="text-muted-foreground italic mt-2">"{activeEvent?.description}"</p>
+        </div>
+        
+        <div className="grid gap-4">
+          {activeEvent?.shopItems?.map((item) => {
+            const owned = state.artifacts.some(a => a.id === item.id);
+            const canAfford = state.gold >= (item.cost || 0);
+            
+            return (
+              <Card key={item.id} className={`p-4 border-2 transition-all ${owned ? 'opacity-50' : 'hover:border-primary'}`}>
+                <div className="flex gap-4 items-center">
+                  <div className="w-16 h-16 relative rounded-lg overflow-hidden shrink-0 border border-border">
+                    <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-bold text-accent">{item.name}</h4>
+                    <p className="text-xs text-muted-foreground line-clamp-2">{item.description}</p>
+                  </div>
+                  <div className="shrink-0">
+                    {owned ? (
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-primary">Owned</span>
+                    ) : (
+                      <Button 
+                        disabled={!canAfford} 
+                        onClick={() => onBuyArtifact(item)}
+                        className="gap-2 font-bold"
+                        size="sm"
+                      >
+                        <Coins size={14}/> {item.cost}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+        
+        <div className="mt-8 text-center">
+          <Button variant="outline" onClick={() => onResolveEvent([], [])}>
+            Continue Journey
+          </Button>
         </div>
       </div>
     );

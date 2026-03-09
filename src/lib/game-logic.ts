@@ -1,4 +1,4 @@
-import { Leprechaun, Trait, GameEvent, EventType, DieType, Die, MetaState } from './game-types';
+import { Leprechaun, Trait, GameEvent, EventType, DieType, Die, MetaState, Artifact } from './game-types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const LEPRECHAUN_NAMES = ['Seamus', 'Finnegan', 'Liam', 'Cillian', 'Padraig', 'Darby', 'Eoin'];
@@ -14,6 +14,25 @@ const DEBUFFS: Trait[] = [
   { name: 'Holey Pockets', description: 'Lose gold every 3 nodes.', type: 'DEBUFF', impact: -10 },
   { name: 'Soured Stout', description: 'Corruption increases 15% faster.', type: 'DEBUFF', impact: -15 },
   { name: 'Clumsy Boots', description: 'Riskier dice rolls.', type: 'DEBUFF', impact: -5 },
+];
+
+export const ARTIFACT_POOL: Artifact[] = [
+  {
+    id: 'artifact_four_leaf_clover',
+    name: 'Four-Leaf Clover',
+    description: 'Throwing 2+ Clovers in one roll grants x2/x3 Luck impact.',
+    imageUrl: 'https://picsum.photos/seed/art-clover/200/200',
+    cost: 100,
+    type: 'TRIGGERED'
+  },
+  {
+    id: 'artifact_cursed_pot',
+    name: 'Cursed Pot',
+    description: 'Every 10 gold obtained increases corruption by 1.',
+    imageUrl: 'https://picsum.photos/seed/art-pot/200/200',
+    cost: 80,
+    type: 'TRIGGERED'
+  }
 ];
 
 export const META_UPGRADES = [
@@ -44,7 +63,8 @@ const getEventImage = (type: EventType): string => {
     FORTUNE: 'card-fortune',
     MYSTERY: 'card-mystery',
     BOSS: 'card-boss',
-    LEGENDARY: 'card-legendary'
+    LEGENDARY: 'card-legendary',
+    SHOP: 'card-mystery' // Reusing mystery for shop or add card-shop to placeholders
   };
   return PlaceHolderImages.find(img => img.id === mapping[type])?.imageUrl || '';
 };
@@ -60,7 +80,7 @@ export const generateEvents = (nodeIndex: number, meta: MetaState): GameEvent[] 
     }];
   }
 
-  const pool: EventType[] = ['RISK', 'FORTUNE', 'MYSTERY'];
+  const pool: EventType[] = ['RISK', 'FORTUNE', 'MYSTERY', 'SHOP'];
   if (meta.purchasedUpgradeIds.includes('extra_event')) {
     pool.push('LEGENDARY');
   }
@@ -69,18 +89,28 @@ export const generateEvents = (nodeIndex: number, meta: MetaState): GameEvent[] 
 
   return Array.from({ length: count }).map((_, i) => {
     const type = pool[Math.floor(Math.random() * pool.length)];
-    return {
+    const event: GameEvent = {
       id: Math.random().toString(),
       type,
       title: getEventTitle(type, nodeIndex, i),
       description: getEventDescription(type),
       imageUrl: getEventImage(type)
     };
+
+    if (type === 'SHOP') {
+      event.shopItems = [
+        ARTIFACT_POOL[Math.floor(Math.random() * ARTIFACT_POOL.length)],
+        ARTIFACT_POOL[Math.floor(Math.random() * ARTIFACT_POOL.length)]
+      ];
+    }
+
+    return event;
   });
 };
 
 const getEventTitle = (type: EventType, node: number, index: number) => {
   if (type === 'LEGENDARY') return 'The Gilded Mist';
+  if (type === 'SHOP') return 'Paddy\'s Trading Post';
   return `${type} Node ${node}-${index+1}`;
 }
 
@@ -90,6 +120,7 @@ const getEventDescription = (type: EventType): string => {
     case 'FORTUNE': return 'A patch of clovers shimmers in the light. A safe place to rest.';
     case 'MYSTERY': return 'An old stone bridge with a riddle carved into the side.';
     case 'LEGENDARY': return 'A blinding light breaks through the fog. This path leads to forbidden wealth.';
+    case 'SHOP': return 'A humble leprechaun merchant offers curiosities for your gold.';
     default: return 'Something unknown beckons.';
   }
 };

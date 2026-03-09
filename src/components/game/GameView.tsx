@@ -1,11 +1,11 @@
-
 "use client"
 
 import { useState, useEffect } from "react";
-import { RunState, GameEvent, Die, DieType, MetaState, MetaUpgrade } from "@/lib/game-types";
+import { RunState, GameEvent, Die, DieType, MetaState, MetaUpgrade, Artifact } from "@/lib/game-types";
 import { generateLeprechaun, generateEvents, META_UPGRADES } from "@/lib/game-logic";
 import { StatusBar } from "./StatusBar";
 import { AuraPanel } from "./AuraPanel";
+import { ArtifactsPanel } from "./ArtifactsPanel";
 import { EventSystem } from "./EventSystem";
 import { GameOver } from "./GameOver";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ export function GameView() {
     purchasedUpgradeIds: [] 
   });
   const [hasLoadedMeta, setHasLoadedMeta] = useState(false);
+  const [activeArtifactTriggers, setActiveArtifactTriggers] = useState<string[]>([]);
 
   const [state, setState] = useState<RunState>({
     status: 'STARTING',
@@ -28,6 +29,7 @@ export function GameView() {
     gold: 0,
     nodeIndex: 0,
     auraSlots: [],
+    artifacts: [],
     currentEvents: [],
     activeEvent: null,
     recentRolls: [],
@@ -66,6 +68,7 @@ export function GameView() {
       corruption: 0,
       gold: 50,
       auraSlots: [],
+      artifacts: [],
       activeEvent: null,
       recentRolls: [],
     });
@@ -82,6 +85,7 @@ export function GameView() {
       gold: 0,
       nodeIndex: 0,
       auraSlots: [],
+      artifacts: [],
       currentEvents: [],
       activeEvent: null,
       recentRolls: [],
@@ -91,23 +95,52 @@ export function GameView() {
   const selectEvent = (event: GameEvent) => {
     setState(prev => ({
       ...prev,
-      status: event.type === 'BOSS' ? 'BOSS' : 'EVENT',
+      status: event.type === 'BOSS' ? 'BOSS' : (event.type === 'SHOP' ? 'SHOP' : 'EVENT'),
       activeEvent: event
     }));
+  };
+
+  const buyArtifact = (artifact: Artifact) => {
+    if (state.gold >= (artifact.cost || 0)) {
+      setState(prev => ({
+        ...prev,
+        gold: prev.gold - (artifact.cost || 0),
+        artifacts: [...prev.artifacts, artifact]
+      }));
+    }
   };
 
   const resolveEvent = (usedDice: Die[], auraTypes: DieType[]) => {
     // Base Impact - Harder on Level 1
     let corruptionGain = meta.level === 1 ? 8 : 5;
     let goldGain = 20;
+    let activeTriggers: string[] = [];
 
     // Dice Impact
+    let cloverCount = 0;
     usedDice.forEach(die => {
       if (die.type === 'GOLD') goldGain += die.value * 5;
-      if (die.type === 'CLOVER') corruptionGain -= die.value;
+      if (die.type === 'CLOVER') {
+        corruptionGain -= die.value;
+        cloverCount++;
+      }
       if (die.type === 'CORRUPTION') corruptionGain += die.value * 2;
       if (die.type === 'WILD') { goldGain += 10; corruptionGain -= 2; }
     });
+
+    // Artifact: Four-Leaf Clover
+    const hasFourLeaf = state.artifacts.some(a => a.id === 'artifact_four_leaf_clover');
+    if (hasFourLeaf && cloverCount >= 2) {
+      activeTriggers.push('artifact_four_leaf_clover');
+      const multiplier = cloverCount === 2 ? 2 : 3;
+      // We apply the multiplier to the final luck impact of the dice
+      const luckDiceImpact = usedDice
+        .filter(d => d.type === 'CLOVER')
+        .reduce((sum, d) => sum + d.value, 0);
+      
+      // We already subtracted the base impact, so we subtract the "extra" from the multiplier
+      corruptionGain -= (luckDiceImpact * (multiplier - 1));
+    }
 
     // Aura Passives
     state.auraSlots.forEach(type => {
@@ -117,10 +150,22 @@ export function GameView() {
       if (type === 'WILD') { goldGain += 3; corruptionGain -= 1; }
     });
 
+    // Artifact: Cursed Pot
+    const hasCursedPot = state.artifacts.some(a => a.id === 'artifact_cursed_pot');
+    if (hasCursedPot && goldGain > 0) {
+      activeTriggers.push('artifact_cursed_pot');
+      corruptionGain += Math.floor(goldGain / 10);
+    }
+
     const newAura = [...auraTypes, ...state.auraSlots].slice(0, meta.purchasedUpgradeIds.includes('aura_mastery') ? 4 : 3);
     const newGold = state.gold + goldGain;
     const newCorruption = Math.max(0, Math.min(100, state.corruption + corruptionGain));
     
+    if (activeTriggers.length > 0) {
+      setActiveArtifactTriggers(activeTriggers);
+      setTimeout(() => setActiveArtifactTriggers([]), 1500);
+    }
+
     if (newCorruption >= 100) {
       setState(prev => ({ ...prev, status: 'LOST', corruption: 100 }));
       return;
@@ -190,6 +235,7 @@ export function GameView() {
   }
 
   if (state.status === 'SHOP') {
+    // Tavern meta-shop (The Ledger)
     return (
       <div className="min-h-screen bg-background p-6">
         <div className="max-w-4xl mx-auto">
@@ -269,11 +315,13 @@ export function GameView() {
         <StatusBar state={state} meta={meta} />
         <div className="flex flex-col lg:flex-row max-w-7xl mx-auto gap-4 relative">
           <AuraPanel auraSlots={state.auraSlots} maxSlots={meta.purchasedUpgradeIds.includes('aura_mastery') ? 4 : 3} />
+          <ArtifactsPanel artifacts={state.artifacts} activeTriggers={activeArtifactTriggers} />
           <main className="flex-1 max-w-4xl mx-auto w-full">
             <EventSystem 
               state={state} 
               onSelectEvent={selectEvent}
               onResolveEvent={resolveEvent}
+              onBuyArtifact={buyArtifact}
               meta={meta}
             />
           </main>

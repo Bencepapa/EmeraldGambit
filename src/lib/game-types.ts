@@ -21,7 +21,7 @@ export interface Leprechaun {
   portrait: string;
 }
 
-export type EventType = 'RISK' | 'FORTUNE' | 'MYSTERY' | 'BOSS' | 'LEGENDARY';
+export type EventType = 'RISK' | 'FORTUNE' | 'MYSTERY' | 'BOSS' | 'LEGENDARY' | 'SHOP';
 
 export interface GameEvent {
   id: string;
@@ -30,6 +30,16 @@ export interface GameEvent {
   description: string;
   imageUrl: string;
   resolutionText?: string;
+  shopItems?: Artifact[];
+}
+
+export interface Artifact {
+  id: string;
+  name: string;
+  description: string;
+  imageUrl: string;
+  cost?: number;
+  type: 'PASSIVE' | 'TRIGGERED';
 }
 
 export interface MetaUpgrade {
@@ -53,6 +63,7 @@ export interface RunState {
   gold: number;
   nodeIndex: number;
   auraSlots: DieType[];
+  artifacts: Artifact[];
   currentEvents: GameEvent[];
   activeEvent: GameEvent | null;
   recentRolls: Die[];
