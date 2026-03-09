@@ -1,0 +1,68 @@
+# Emerald Gambit - Official Rulebook
+
+Welcome to the **Emerald Gambit**, a St. Patrick's themed roguelite where luck is your greatest weapon and your heaviest curse.
+
+## ☘️ The Objective
+Navigate through the mystical mists of Ireland, collect enough gold to satisfy the Tavern's goal, and avoid letting the **Corruption** consume you.
+
+### Current Goals:
+- **Meta Level 1:** Reach **200 Gold**.
+- **Meta Level 2+:** Reach **500 Gold**.
+
+If your Corruption reaches **100%**, your run ends and you lose all gold carried in that specific run.
+
+---
+
+## 🎲 The Game Loop
+1. **The Leprechaun:** Every run starts by generating a unique Leprechaun with a specific **Buff** and **Debuff**.
+2. **The Map:** Choose between 3 or 4 path options (Nodes).
+3. **The Event:** Each node presents a scenario. To resolve it, you must **Throw Dice**.
+4. **The Choice:** 
+   - You roll **4 dice**.
+   - You **MUST** select exactly **2 dice** for **Instant Impact**.
+   - The remaining **2 dice** are placed into your **Aura Slots**.
+
+---
+
+## ✨ Dice & Impacts
+
+### Instant Impact (Selected Dice)
+These effects happen immediately upon resolving the event:
+- **GOLD (Yellow):** Gain `Value * 5` Gold.
+- **CLOVER (Green):** Reduce Corruption by `Value`.
+- **CORRUPTION (Dark):** Increase Corruption by `Value * 2`.
+- **WILD (Rainbow):** Gain `+10 Gold` AND reduce Corruption by `2`.
+
+### Aura Passives (Unselected Dice)
+These dice stay in your Aura slots (Max 3 slots, upgradable to 4). Every time you move to a new node, ALL active Aura dice trigger:
+- **GOLD Aura:** +5 Gold per node.
+- **CLOVER Aura:** -2 Corruption per node.
+- **CORRUPTION Aura:** +3 Corruption per node.
+- **WILD Aura:** +3 Gold and -1 Corruption per node.
+
+*Note: New Aura dice push out the oldest ones once your slots are full. The slots act as a "queue".*
+
+---
+
+## 🗺️ Event Types
+- **RISK (Dark Forest):** Dangerous paths that often lead to higher gold or higher corruption.
+- **FORTUNE (Clover Field):** Safer areas focused on recovery and steady gains.
+- **MYSTERY (Old Bridge):** Unpredictable encounters with varying outcomes.
+- **LEGENDARY (Rainbow):** Rare, high-value nodes unlocked through the Tavern Shop.
+- **BOSS (Mechanical Pot):** Appears every 5 nodes. A major hurdle that tests your accumulated luck.
+
+---
+
+## 📈 Meta Progression (The Ledger)
+Gold successfully returned to the Tavern (by winning a run) is stored in your **Vault**. You can use this gold in **The Ledger (Shop)** to buy permanent upgrades:
+
+- **Expanded Horizons (150 Gold):** Unlocks **Legendary** nodes.
+- **Pot of Wonders (300 Gold):** Increases the chance for **WILD** dice to appear in rolls.
+- **Aura Mastery (600 Gold):** Unlocks a **4th Aura slot** (Requires Meta Level 2).
+
+---
+
+## 💡 Strategy Tips
+- **Manage your Aura:** Sometimes it's better to put a high-value Clover in your Aura if you anticipate a long run, rather than using it for an instant fix.
+- **WILD is King:** Rainbow dice provide the best of both worlds. Prioritize them for instant impact if you're in trouble, or aura if you're stable.
+- **Watch the Mists:** Higher Meta Levels have higher base corruption rates. Don't get greedy if your Clover aura is empty!
