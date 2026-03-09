@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react";
-import { Die, DieType, MetaState } from "@/lib/game-types";
+import { Die, DieType, MetaState, EventType } from "@/lib/game-types";
 import { rollDice } from "@/lib/game-logic";
 import { Button } from "@/components/ui/button";
 import { Dices, ArrowRight } from "lucide-react";
@@ -9,10 +9,11 @@ import Image from "next/image";
 
 interface DiceControllerProps {
   meta: MetaState;
-  onRollComplete: (used: Die[], aura: DieType[]) => void;
+  eventType?: EventType;
+  onRollComplete: (used: Die[], aura: DieType[], fullRoll: Die[]) => void;
 }
 
-export function DiceController({ meta, onRollComplete }: DiceControllerProps) {
+export function DiceController({ meta, eventType, onRollComplete }: DiceControllerProps) {
   const [isRolling, setIsRolling] = useState(false);
   const [isResolving, setIsResolving] = useState(false);
   const [currentRoll, setCurrentRoll] = useState<Die[]>([]);
@@ -21,7 +22,7 @@ export function DiceController({ meta, onRollComplete }: DiceControllerProps) {
   const handleRoll = () => {
     setIsRolling(true);
     setTimeout(() => {
-      const newRoll = rollDice(4, meta);
+      const newRoll = rollDice(4, meta, eventType);
       setCurrentRoll(newRoll);
       setIsRolling(false);
       setSelectedIds([]);
@@ -45,7 +46,7 @@ export function DiceController({ meta, onRollComplete }: DiceControllerProps) {
     setTimeout(() => {
       const used = currentRoll.filter(d => selectedIds.includes(d.id));
       const aura = currentRoll.filter(d => !selectedIds.includes(d.id)).map(d => d.type);
-      onRollComplete(used, aura);
+      onRollComplete(used, aura, currentRoll);
       setCurrentRoll([]);
       setIsResolving(false);
     }, 600);

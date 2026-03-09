@@ -12,7 +12,7 @@ interface EventSystemProps {
   state: RunState;
   meta: MetaState;
   onSelectEvent: (event: GameEvent) => void;
-  onResolveEvent: (usedDice: Die[], auraTypes: string[]) => void;
+  onResolveEvent: (usedDice: Die[], auraTypes: string[], fullRoll: Die[]) => void;
   onBuyArtifact: (artifact: Artifact) => void;
 }
 
@@ -124,7 +124,7 @@ export function EventSystem({ state, meta, onSelectEvent, onResolveEvent, onBuyA
         </div>
         
         <div className="mt-8 text-center">
-          <Button variant="outline" onClick={() => onResolveEvent([], [])}>
+          <Button variant="outline" onClick={() => onResolveEvent([], [], [])}>
             Continue Journey
           </Button>
         </div>
@@ -177,7 +177,8 @@ export function EventSystem({ state, meta, onSelectEvent, onResolveEvent, onBuyA
 
         <DiceController 
           meta={meta}
-          onRollComplete={(used, aura) => onResolveEvent(used, aura)} 
+          eventType={activeEvent?.type}
+          onRollComplete={(used, aura, fullRoll) => onResolveEvent(used, aura, fullRoll)} 
         />
       </div>
     );

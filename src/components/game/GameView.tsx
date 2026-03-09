@@ -143,9 +143,10 @@ export function GameView() {
     }
   };
 
-  const resolveEvent = (usedDice: Die[], auraTypes: DieType[]) => {
+  const resolveEvent = (usedDice: Die[], auraTypes: DieType[], fullRoll: Die[]) => {
     const isBoss = state.status === 'BOSS';
     const bossType = state.activeEvent?.bossType;
+    const eventType = state.activeEvent?.type;
     
     let corruptionGain = 0;
     let goldGain = 0;
@@ -159,21 +160,34 @@ export function GameView() {
       corruptionGain = 5; // Fixed penalty per throw
     }
 
+    // Mystery Multiplier Calculation
+    const mysteryMultipliers: Record<DieType, number> = { GOLD: 1, CLOVER: 1, CORRUPTION: 1, WILD: 1 };
+    if (eventType === 'MYSTERY') {
+      const counts: Record<DieType, number> = { GOLD: 0, CLOVER: 0, CORRUPTION: 0, WILD: 0 };
+      fullRoll.forEach(d => counts[d.type]++);
+      Object.entries(counts).forEach(([type, count]) => {
+        if (count >= 3) {
+          mysteryMultipliers[type as DieType] = count === 3 ? 3 : 4;
+        }
+      });
+    }
+
     let cloverCount = 0;
     let rawDiceCorruption = 0;
     
     usedDice.forEach(die => {
-      if (die.type === 'GOLD') goldGain += die.value * 5;
+      const mysteryMult = mysteryMultipliers[die.type];
+      if (die.type === 'GOLD') goldGain += (die.value * 5) * mysteryMult;
       if (die.type === 'CLOVER') {
-        corruptionGain -= die.value;
+        corruptionGain -= die.value * mysteryMult;
         cloverCount++;
       }
       if (die.type === 'CORRUPTION') {
-        rawDiceCorruption += die.value * 2;
+        rawDiceCorruption += (die.value * 2) * mysteryMult;
       }
       if (die.type === 'WILD') { 
-        goldGain += 10; 
-        corruptionGain -= 2; 
+        goldGain += 10 * mysteryMult; 
+        corruptionGain -= 2 * mysteryMult; 
       }
     });
 
@@ -191,11 +205,19 @@ export function GameView() {
 
     // Aura Processing
     state.auraSlots.forEach(type => {
+      // Mystery multipliers only apply to the hand, not the persistent aura.
       if (type === 'GOLD') goldGain += 5;
       if (type === 'CLOVER') corruptionGain -= 2;
       if (type === 'CORRUPTION') rawDiceCorruption += 3;
       if (type === 'WILD') { goldGain += 3; corruptionGain -= 1; }
     });
+
+    // Risk Event Multiplier (Applies to everything including Aura)
+    if (eventType === 'RISK') {
+      goldGain *= 2;
+      corruptionGain *= 2;
+      rawDiceCorruption *= 2;
+    }
 
     // Artifact: Golden Pot (Doubles Gold, adds Corruption)
     const hasGoldenPot = state.artifacts.some(a => a.id === 'artifact_cursed_pot');

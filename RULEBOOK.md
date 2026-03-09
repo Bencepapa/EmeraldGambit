@@ -59,20 +59,31 @@ These dice stay in your Aura slots (Max 3 slots, upgradable to 4). Every time yo
 - **CORRUPTION Aura:** +3 Corruption per node.
 - **WILD Aura:** +3 Gold and -1 Corruption per node.
 
-*Note: New Aura dice push out the oldest ones once your slots are full. The slots act as a "queue".*
+---
+
+## 🗺️ Event Types
+- **RISK (Dark Thicket):** Dangerous paths.
+  - **Mechanics:** Higher chance for Gold and Corruption dice.
+  - **Special:** All Gold and Corruption changes (including from Auras) are **multiplied by 2**.
+- **FORTUNE (Clover Field):** Safer areas.
+  - **Mechanics:** Higher chance for Clover (Luck) and Wild dice.
+- **MYSTERY (Old Stone Bridge):** Unpredictable riddles.
+  - **Special:** Rolling **3 or 4 of the same type** in a single roll grants a **3x or 4x multiplier** to that type's rewards.
+- **LEGENDARY (Gilded Mist):** Rare, high-value nodes unlocked through the Tavern Shop.
+- **SHOP (Paddy's Post):** Buy powerful artifacts with your current run's Gold.
 
 ---
 
 ## 🏺 Artifacts (Shop Items)
 Special items obtained from **Paddy's Trading Post** that provide unique rules or multipliers.
 
-- **Four-Leaf Clover (100 Gold):** The ultimate symbol of luck. Rolling 2 or more Clovers in a single turn multiplies the Luck impact (x2 for two clovers, x3 for three clovers).
-- **Golden Pot (120 Gold):** High risk, legendary reward. **Doubles all Gold gains** for the turn, but leaks corruption into your soul, increasing Corruption by **+1 for every 10 Gold** obtained (calculated after the doubling).
+- **Four-Leaf Clover (100 Gold):** Throwing 2 or more Clovers in a single turn multiplies the Luck impact (x2 for two clovers, x3 for three clovers).
+- **Golden Pot (120 Gold):** **Doubles all Gold gains** for the turn, but leaks corruption into your soul, increasing Corruption by **+1 for every 10 Gold** obtained.
 
 ---
 
 ## 👹 Boss Encounters
-Appearing every 5 nodes, Bosses are persistent challenges that require multiple dice throws to overcome.
+Appearing every 5 nodes, Bosses are persistent challenges.
 
 ### 🏺 The Golden Guardian
 - **Requirement:** Demands a massive Gold sacrifice (`50 * MetaLevel`).
@@ -82,16 +93,6 @@ Appearing every 5 nodes, Bosses are persistent challenges that require multiple 
 ### 👤 The Corrupted Leprechaun
 - **Requirement:** Must absorb **100 Corruption Essence**.
 - **Mechanics:** The boss acts as a conduit, consuming **half** of all Corruption you roll. The other half still affects your meter.
-- **Benefit:** WILD dice still lower your meter as usual, making them vital for survival during this encounter.
-
----
-
-## 🗺️ Event Types
-- **RISK (Dark Thicket):** Dangerous paths that often lead to higher gold or higher corruption.
-- **FORTUNE (Clover Field):** Safer areas focused on recovery and steady gains.
-- **MYSTERY (Old Stone Bridge):** Unpredictable encounters with varying outcomes or riddles.
-- **LEGENDARY (Gilded Mist):** Rare, high-value nodes unlocked through the Tavern Shop.
-- **SHOP (Paddy's Post):** Buy powerful artifacts with your current run's Gold.
 
 ---
 
@@ -101,10 +102,3 @@ Gold successfully returned to the Tavern (by winning a run) is stored in your **
 - **Expanded Horizons (150 Gold):** Unlocks **Legendary** nodes.
 - **Pot of Wonders (300 Gold):** Increases the chance for **WILD** dice to appear.
 - **Aura Mastery (600 Gold):** Unlocks a **4th Aura slot** (Requires Meta Level 2).
-
----
-
-## 💡 Strategy Tips
-- **Manage your Aura:** Sometimes it's better to put a high-value Clover in your Aura if you anticipate a long run.
-- **WILD is King:** Rainbow dice are the most versatile tools in your bag.
-- **Watch the Mists:** Don't get greedy if your Clover aura is empty! Corruption builds fast!

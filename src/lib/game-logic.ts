@@ -122,9 +122,9 @@ const getEventTitle = (type: EventType, node: number, index: number) => {
 
 const getEventDescription = (type: EventType): string => {
   switch(type) {
-    case 'RISK': return 'A dark thicket lies ahead. Great riches or deep corruption await.';
-    case 'FORTUNE': return 'A patch of clovers shimmers in the light. A safe place to rest.';
-    case 'MYSTERY': return 'An old stone bridge with a riddle carved into the side.';
+    case 'RISK': return 'Riches or Ruin. High Gold/Corruption chance. All gains are doubled.';
+    case 'FORTUNE': return 'Safe passage. High Luck/Wild chance.';
+    case 'MYSTERY': return 'Riddles of Sets. Rolling matching types grants massive multipliers.';
     case 'LEGENDARY': return 'A blinding light breaks through the fog. This path leads to forbidden wealth.';
     case 'SHOP': return 'A humble leprechaun merchant offers curiosities for your gold.';
     default: return 'Something unknown beckons.';
@@ -141,13 +141,36 @@ const getDiceImage = (type: DieType): string => {
   return PlaceHolderImages.find(img => img.id === mapping[type])?.imageUrl || '';
 };
 
-export const rollDice = (count: number, meta: MetaState): Die[] => {
-  const types: DieType[] = ['GOLD', 'CLOVER', 'CORRUPTION'];
-  const wildChance = meta.purchasedUpgradeIds.includes('wild_luck') ? 0.25 : 0.1;
+export const rollDice = (count: number, meta: MetaState, eventType?: EventType): Die[] => {
+  const wildUpgrade = meta.purchasedUpgradeIds.includes('wild_luck');
   
   return Array.from({ length: count }).map(() => {
-    const isWild = Math.random() < wildChance;
-    const type = isWild ? 'WILD' : types[Math.floor(Math.random() * types.length)];
+    let type: DieType;
+    const rand = Math.random();
+
+    if (eventType === 'RISK') {
+      // High gold/corruption
+      if (rand < 0.35) type = 'GOLD';
+      else if (rand < 0.70) type = 'CORRUPTION';
+      else if (rand < 0.85) type = 'CLOVER';
+      else type = 'WILD';
+    } else if (eventType === 'FORTUNE') {
+      // High clover/wild
+      const wildThresh = wildUpgrade ? 0.35 : 0.20;
+      if (rand < wildThresh) type = 'WILD';
+      else if (rand < 0.7) type = 'CLOVER';
+      else if (rand < 0.9) type = 'GOLD';
+      else type = 'CORRUPTION';
+    } else {
+      // Default
+      const wildThresh = wildUpgrade ? 0.25 : 0.1;
+      if (rand < wildThresh) type = 'WILD';
+      else {
+        const remaining = ['GOLD', 'CLOVER', 'CORRUPTION'] as DieType[];
+        type = remaining[Math.floor(Math.random() * remaining.length)];
+      }
+    }
+
     return {
       id: Math.random().toString(),
       type,
