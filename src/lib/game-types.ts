@@ -22,10 +22,12 @@ export interface Leprechaun {
 }
 
 export type EventType = 'RISK' | 'FORTUNE' | 'MYSTERY' | 'BOSS' | 'LEGENDARY' | 'SHOP';
+export type BossType = 'GOLDEN_GUARDIAN' | 'CORRUPTED_LEPRECHAUN';
 
 export interface GameEvent {
   id: string;
   type: EventType;
+  bossType?: BossType;
   title: string;
   description: string;
   imageUrl: string;
@@ -67,4 +69,6 @@ export interface RunState {
   currentEvents: GameEvent[];
   activeEvent: GameEvent | null;
   recentRolls: Die[];
+  bossProgress?: number;
+  bossTarget?: number;
 }

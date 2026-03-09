@@ -1,4 +1,4 @@
-import { Leprechaun, Trait, GameEvent, EventType, DieType, Die, MetaState, Artifact } from './game-types';
+import { Leprechaun, Trait, GameEvent, EventType, DieType, Die, MetaState, Artifact, BossType } from './game-types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const LEPRECHAUN_NAMES = ['Seamus', 'Finnegan', 'Liam', 'Cillian', 'Padraig', 'Darby', 'Eoin'];
@@ -71,11 +71,17 @@ const getEventImage = (type: EventType): string => {
 
 export const generateEvents = (nodeIndex: number, meta: MetaState): GameEvent[] => {
   if (nodeIndex % 5 === 0 && nodeIndex !== 0) {
+    const isGuardian = nodeIndex % 10 === 5;
+    const bossType: BossType = isGuardian ? 'GOLDEN_GUARDIAN' : 'CORRUPTED_LEPRECHAUN';
+    
     return [{
       id: Math.random().toString(),
       type: 'BOSS',
-      title: 'The Golden Guardian',
-      description: 'A massive mechanical pot of gold blocks your path. It demands a sacrifice of luck or corruption.',
+      bossType,
+      title: isGuardian ? 'The Golden Guardian' : 'The Corrupted Leprechaun',
+      description: isGuardian 
+        ? `A massive mechanical pot of gold blocks your path. It demands ${50 * meta.level} Gold. Every throw increases corruption by +5.`
+        : 'A shadowy reflection of a leprechaun looms. It hungers for corruption. It will consume half of what you roll until its thirst of 100 is quenched.',
       imageUrl: getEventImage('BOSS')
     }];
   }

@@ -4,7 +4,8 @@ import { GameEvent, RunState, Die, MetaState, Artifact } from "@/lib/game-types"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DiceController } from "./DiceController";
-import { Map, ChevronRight, ShoppingCart, Coins } from "lucide-react";
+import { Map, ChevronRight, ShoppingCart, Coins, Target } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
 import Image from "next/image";
 
 interface EventSystemProps {
@@ -16,7 +17,7 @@ interface EventSystemProps {
 }
 
 export function EventSystem({ state, meta, onSelectEvent, onResolveEvent, onBuyArtifact }: EventSystemProps) {
-  const { status, currentEvents, activeEvent } = state;
+  const { status, currentEvents, activeEvent, bossProgress, bossTarget } = state;
 
   const getImageHint = (type: string) => {
     switch(type) {
@@ -132,6 +133,10 @@ export function EventSystem({ state, meta, onSelectEvent, onResolveEvent, onBuyA
   }
 
   if (status === 'EVENT' || status === 'BOSS') {
+    const isGuardian = activeEvent?.bossType === 'GOLDEN_GUARDIAN';
+    const bossLabel = isGuardian ? 'Gold Sacrificed' : 'Corruption Absorbed';
+    const progressValue = bossTarget ? ((bossProgress || 0) / bossTarget) * 100 : 0;
+
     return (
       <div className="max-w-xl mx-auto py-12 px-4">
         <div className="mb-8 text-center">
@@ -150,9 +155,24 @@ export function EventSystem({ state, meta, onSelectEvent, onResolveEvent, onBuyA
             )}
           </div>
           <h2 className="text-3xl font-bold mb-4">{activeEvent?.title}</h2>
-          <p className="text-lg text-muted-foreground italic mb-10 leading-relaxed">
+          <p className="text-lg text-muted-foreground italic mb-6 leading-relaxed">
             "{activeEvent?.description}"
           </p>
+
+          {status === 'BOSS' && bossTarget && (
+            <div className="bg-card border-2 border-accent/20 rounded-xl p-4 mb-10 max-w-sm mx-auto shadow-lg">
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-xs font-black uppercase tracking-widest text-accent flex items-center gap-1">
+                  <Target size={14}/> {bossLabel}
+                </span>
+                <span className="text-sm font-bold">{bossProgress} / {bossTarget}</span>
+              </div>
+              <Progress value={progressValue} className="h-3 bg-secondary" indicatorClassName="bg-accent" />
+              <p className="text-[10px] text-muted-foreground mt-2 italic">
+                {isGuardian ? "The guardian is greedy. Keep throwing!" : "The shadow feeds on your darkness."}
+              </p>
+            </div>
+          )}
         </div>
 
         <DiceController 

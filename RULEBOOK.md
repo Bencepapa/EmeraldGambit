@@ -6,8 +6,8 @@ Welcome to the **Emerald Gambit**, a St. Patrick's themed roguelite where luck i
 Navigate through the mystical mists of Ireland, collect enough gold to satisfy the Tavern's goal, and avoid letting the **Corruption** consume you.
 
 ### Current Goals:
-- **Meta Level 1:** Reach **200 Gold**. (Corruption builds faster)
-- **Meta Level 2+:** Reach **500 Gold**.
+- **Meta Level 1:** Reach **200 Gold**. (Corruption builds faster: +8 base per roll)
+- **Meta Level 2+:** Reach **500 Gold**. (Corruption builds slower: +5 base per roll)
 
 If your Corruption reaches **100%**, your run ends and you lose all gold carried in that specific run.
 
@@ -51,13 +51,27 @@ Special items that provide unique rules or multipliers.
 
 ---
 
+## 👹 Boss Encounters
+Appearing every 5 nodes, Bosses are persistent challenges that require multiple dice throws to overcome.
+
+### 🏺 The Golden Guardian
+- **Requirement:** Demands a massive Gold sacrifice (`50 * MetaLevel`).
+- **Mechanics:** Every single gold coin you roll (including from Auras and Artifacts) is consumed by the boss instead of your wallet.
+- **Penalty:** Every throw increases Corruption by an additional **+5**.
+
+### 👤 The Corrupted Leprechaun
+- **Requirement:** Must absorb **100 Corruption Essence**.
+- **Mechanics:** The boss consumes **half** of all Corruption you roll. The other half still affects your meter.
+- **Benefit:** WILD dice still lower your meter as usual, making them vital for survival during this encounter.
+
+---
+
 ## 🗺️ Event Types
 - **RISK (Dark Forest):** Dangerous paths that often lead to higher gold or higher corruption.
 - **FORTUNE (Clover Field):** Safer areas focused on recovery and steady gains.
 - **MYSTERY (Old Bridge):** Unpredictable encounters with varying outcomes.
 - **LEGENDARY (Rainbow):** Rare, high-value nodes unlocked through the Tavern Shop.
 - **SHOP (Paddy's Post):** Buy artifacts with your current run's Gold.
-- **BOSS (Mechanical Pot):** Appears every 5 nodes. A major hurdle that tests your accumulated luck.
 
 ---
 

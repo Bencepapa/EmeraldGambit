@@ -91,10 +91,20 @@ export function GameView() {
   };
 
   const selectEvent = (event: GameEvent) => {
+    let bossProps = {};
+    if (event.type === 'BOSS') {
+      if (event.bossType === 'GOLDEN_GUARDIAN') {
+        bossProps = { bossProgress: 0, bossTarget: 50 * meta.level };
+      } else {
+        bossProps = { bossProgress: 0, bossTarget: 100 };
+      }
+    }
+
     setState(prev => ({
       ...prev,
       status: event.type === 'BOSS' ? 'BOSS' : (event.type === 'SHOP' ? 'SHOP' : 'EVENT'),
-      activeEvent: event
+      activeEvent: event,
+      ...bossProps
     }));
   };
 
@@ -109,21 +119,40 @@ export function GameView() {
   };
 
   const resolveEvent = (usedDice: Die[], auraTypes: DieType[]) => {
-    let corruptionGain = meta.level === 1 ? 8 : 5;
-    let goldGain = 20;
+    const isBoss = state.status === 'BOSS';
+    const bossType = state.activeEvent?.bossType;
+    
+    let corruptionGain = 0;
+    let goldGain = 0;
     let activeTriggers: string[] = [];
 
+    // Base loop gain
+    if (!isBoss) {
+      corruptionGain = meta.level === 1 ? 8 : 5;
+      goldGain = 20;
+    } else if (bossType === 'GOLDEN_GUARDIAN') {
+      corruptionGain = 5; // Fixed penalty per throw
+    }
+
     let cloverCount = 0;
+    let rawDiceCorruption = 0;
+    
     usedDice.forEach(die => {
       if (die.type === 'GOLD') goldGain += die.value * 5;
       if (die.type === 'CLOVER') {
         corruptionGain -= die.value;
         cloverCount++;
       }
-      if (die.type === 'CORRUPTION') corruptionGain += die.value * 2;
-      if (die.type === 'WILD') { goldGain += 10; corruptionGain -= 2; }
+      if (die.type === 'CORRUPTION') {
+        rawDiceCorruption += die.value * 2;
+      }
+      if (die.type === 'WILD') { 
+        goldGain += 10; 
+        corruptionGain -= 2; 
+      }
     });
 
+    // Artifact: Four Leaf Clover
     const hasFourLeaf = state.artifacts.some(a => a.id === 'artifact_four_leaf_clover');
     if (hasFourLeaf && cloverCount >= 2) {
       activeTriggers.push('artifact_four_leaf_clover');
@@ -135,13 +164,15 @@ export function GameView() {
       corruptionGain -= (luckDiceImpact * (multiplier - 1));
     }
 
+    // Aura Processing
     state.auraSlots.forEach(type => {
       if (type === 'GOLD') goldGain += 5;
       if (type === 'CLOVER') corruptionGain -= 2;
-      if (type === 'CORRUPTION') corruptionGain += 3;
+      if (type === 'CORRUPTION') rawDiceCorruption += 3;
       if (type === 'WILD') { goldGain += 3; corruptionGain -= 1; }
     });
 
+    // Artifact: Golden Pot (Doubles Gold, adds Corruption)
     const hasGoldenPot = state.artifacts.some(a => a.id === 'artifact_cursed_pot');
     if (hasGoldenPot && goldGain > 0) {
       activeTriggers.push('artifact_cursed_pot');
@@ -149,9 +180,25 @@ export function GameView() {
       corruptionGain += Math.floor(goldGain / 10);
     }
 
+    // Boss Specific Logic
+    let nextProgress = state.bossProgress || 0;
+    let nextGold = state.gold;
+    let finalCorruptionChange = corruptionGain + rawDiceCorruption;
+
+    if (isBoss) {
+      if (bossType === 'GOLDEN_GUARDIAN') {
+        nextProgress += goldGain;
+        goldGain = 0; // Boss takes all gold
+      } else if (bossType === 'CORRUPTED_LEPRECHAUN') {
+        const halfCorrupt = Math.floor(rawDiceCorruption / 2);
+        nextProgress += halfCorrupt;
+        finalCorruptionChange = corruptionGain + halfCorrupt; // Player takes half, boss half
+      }
+    }
+
     const newAura = [...auraTypes, ...state.auraSlots].slice(0, meta.purchasedUpgradeIds.includes('aura_mastery') ? 4 : 3);
-    const newGold = state.gold + goldGain;
-    const newCorruption = Math.max(0, Math.min(100, state.corruption + corruptionGain));
+    const newGold = nextGold + goldGain;
+    const newCorruption = Math.max(0, Math.min(100, state.corruption + finalCorruptionChange));
     
     if (activeTriggers.length > 0) {
       setActiveArtifactTriggers(activeTriggers);
@@ -160,6 +207,19 @@ export function GameView() {
 
     if (newCorruption >= 100) {
       setState(prev => ({ ...prev, status: 'LOST', corruption: 100 }));
+      return;
+    }
+
+    // Check if Boss is satisfied
+    const bossSatisfied = isBoss && nextProgress >= (state.bossTarget || 1);
+
+    if (isBoss && !bossSatisfied) {
+      setState(prev => ({
+        ...prev,
+        bossProgress: nextProgress,
+        corruption: newCorruption,
+        auraSlots: newAura as DieType[]
+      }));
       return;
     }
 
@@ -181,7 +241,9 @@ export function GameView() {
       nodeIndex: prev.nodeIndex + 1,
       currentEvents: generateEvents(prev.nodeIndex + 1, meta),
       activeEvent: null,
-      auraSlots: newAura as DieType[]
+      auraSlots: newAura as DieType[],
+      bossProgress: undefined,
+      bossTarget: undefined
     }));
   };
 
